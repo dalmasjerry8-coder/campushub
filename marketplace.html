@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  body { padding: 0; }
+  .cat-clothes { background: #3D2A1F; color: #FF8A3D; }
+  .cat-electronics { background: #223822; color: #8FDB4C; }
+  .cat-furniture { background: #2A2140; color: #B48CFF; }
+  .cat-beauty { background: #3D1F2E; color: #FF6FA8; }
+  .cat-sports { background: #1F2E3D; color: #4CB8DB; }
+  .cat-books { background: #3D371F; color: #E8C94C; }
+  .cat-all { background: #2A2640; color: #C6F135; }
+  .chip-tile { cursor: pointer; text-decoration: none; color: inherit; }
+  .chip-tile.active .chip-tile-icon { outline: 2px solid var(--orange); }
+  .filter-bar { display: flex; gap: 8px; margin-top: 10px; }
+  .filter-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--bg-input); border: 1px solid var(--border); padding: 9px; border-radius: 10px; font-size: 12px; color: var(--text-muted); cursor: pointer; }
+  .load-more { margin: 24px 18px 0; background: var(--bg-input); border: 1.5px solid var(--border); padding: 14px; border-radius: 14px; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+  .empty-msg { padding: 60px 18px; text-align: center; color: var(--text-faint); font-size: 13px; grid-column: 1 / -1; }
+  .skel { background: linear-gradient(90deg, var(--bg-card) 25%, var(--border) 50%, var(--bg-card) 75%); background-size: 200% 100%; animation: skel 1.4s infinite; }
+  @keyframes skel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
+</head>
+<body>
+<div class="app-body">
+
+  <div class="app-header">
+    <div class="header-top">
+      <div class="header-left">
+        <a href="home.html" class="back-btn" style="width:36px;height:36px;"><i data-lucide="arrow-left" width="18" height="18"></i></a>
+        <div class="page-title">Marketplace</div>
+      </div>
+      <a href="cart.html" class="icon-btn"><i data-lucide="shopping-cart" width="18" height="18"></i><div class="icon-badge" id="cartCount" style="display:none;">0</div></a>
+    </div>
+    <div class="search-bar"><i data-lucide="search" width="16" height="16" style="color:var(--text-faint);flex-shrink:0;"></i><input id="searchInput" placeholder="Search products..."></div>
+    <div class="chip-row" style="padding-left:0;">
+      <div class="chip-tile active" data-cat="" onclick="filterCategory('', this)"><div class="chip-tile-icon cat-all"><i data-lucide="sparkles" width="22" height="22"></i></div>All</div>
+      <div class="chip-tile" data-cat="Clothes" onclick="filterCategory('Clothes', this)"><div class="chip-tile-icon cat-clothes"><i data-lucide="shirt" width="22" height="22"></i></div>Clothes</div>
+      <div class="chip-tile" data-cat="Electronics" onclick="filterCategory('Electronics', this)"><div class="chip-tile-icon cat-electronics"><i data-lucide="headphones" width="22" height="22"></i></div>Electronics</div>
+      <div class="chip-tile" data-cat="Furniture" onclick="filterCategory('Furniture', this)"><div class="chip-tile-icon cat-furniture"><i data-lucide="sofa" width="22" height="22"></i></div>Furniture</div>
+      <div class="chip-tile" data-cat="Beauty" onclick="filterCategory('Beauty', this)"><div class="chip-tile-icon cat-beauty"><i data-lucide="sparkles" width="22" height="22"></i></div>Beauty</div>
+      <div class="chip-tile" data-cat="Sports" onclick="filterCategory('Sports', this)"><div class="chip-tile-icon cat-sports"><i data-lucide="dumbbell" width="22" height="22"></i></div>Sports</div>
+      <div class="chip-tile" data-cat="Books" onclick="filterCategory('Books', this)"><div class="chip-tile-icon cat-books"><i data-lucide="book-open" width="22" height="22"></i></div>Books</div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-btn" onclick="toggleSort()" id="sortBtn"><i data-lucide="arrow-up-down" width="14" height="14"></i> Sort: Newest</div>
+    </div>
+  </div>
+
+  <div class="section-header"><div class="section-title"><i data-lucide="zap" width="15" height="15" fill="var(--orange)" stroke="none" style="margin-right:2px;"></i>Boosted</div><div class="see-all">See all →</div></div>
+  <div class="grid-2" id="boostedGrid"></div>
+
+  <div class="section-header"><div class="section-title" id="sectionTitle">All Products</div></div>
+  <div class="grid-2" id="productsGrid">
+    <div class="product-card skel" style="height:210px;"></div>
+    <div class="product-card skel" style="height:210px;"></div>
+    <div class="product-card skel" style="height:210px;"></div>
+    <div class="product-card skel" style="height:210px;"></div>
+  </div>
+
+  <div class="load-more" id="loadMoreBtn" style="display:none;" onclick="loadMore()">Load More Products ↓</div>
+
+  <div class="bottom-nav">
+    <a href="home.html" class="nav-item"><i data-lucide="home" width="19" height="19"></i>Home</a>
+    <div class="nav-item active"><i data-lucide="shopping-bag" width="19" height="19"></i>Market</div>
+    <a href="post_product.html" class="nav-post"><i data-lucide="plus" width="20" height="20" stroke="#fff" stroke-width="2.6"></i></a>
+    <a href="reels.html" class="nav-item"><i data-lucide="clapperboard" width="19" height="19"></i>Reels</a>
+    <a href="profile_owner.html" class="nav-item"><i data-lucide="user" width="19" height="19"></i>Profile</a>
+  </div>
+
+</div>
+
+<script type="module">
+  import { supabase, getCurrentUser, formatPrice, getPublicUrl, escapeHtml } from './supabase-config.js';
+
+  const PAGE_SIZE = 8;
+  let currentCategory = new URLSearchParams(location.search).get('category') || '';
+  let currentPage = 0;
+  let sortAscending = false;
+
+  function cardHtml(p, i) {
+    return `
+      <div class="product-card animate-in" style="animation-delay:${i * 0.05}s;" onclick="location.href='product.html?id=${p.id}'">
+        <div class="product-img-well img-shine">
+          <img src="${p.image_url ? getPublicUrl('products', p.image_url) : 'https://via.placeholder.com/300x300/F4F1EA/999?text=No+Image'}">
+          ${p.is_boosted ? '<div class="badge-tag badge-boosted">⚡ Boosted</div>' : ''}
+          <div class="wish-btn" onclick="event.stopPropagation();"><i data-lucide="heart" width="14" height="14"></i></div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">${escapeHtml(p.name)}</div>
+          <div class="price-row"><span class="price-now">${formatPrice(p.price)}</span></div>
+          <div class="seller-note">by ${escapeHtml(p.profiles?.full_name || 'Unknown Seller')}</div>
+        </div>
+      </div>`;
+  }
+
+  window.filterCategory = function(cat, el) {
+    currentCategory = cat;
+    currentPage = 0;
+    document.querySelectorAll('.chip-tile').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('sectionTitle').textContent = cat ? cat : 'All Products';
+    loadProducts(true);
+  };
+
+  window.toggleSort = function() {
+    sortAscending = !sortAscending;
+    document.getElementById('sortBtn').innerHTML = sortAscending
+      ? '<i data-lucide="arrow-up-down" width="14" height="14"></i> Sort: Price ↑'
+      : '<i data-lucide="arrow-up-down" width="14" height="14"></i> Sort: Newest';
+    lucide.createIcons();
+    currentPage = 0;
+    loadProducts(true);
+  };
+
+  window.loadMore = function() {
+    currentPage++;
+    loadProducts(false);
+  };
+
+  async function loadBoosted() {
+    const { data } = await supabase.from('products').select('*, profiles(full_name)').eq('status', 'active').eq('is_boosted', true).limit(4);
+    const grid = document.getElementById('boostedGrid');
+    if (!data || data.length === 0) { grid.innerHTML = '<div class="empty-msg" style="padding:20px;">No boosted listings right now.</div>'; return; }
+    grid.innerHTML = data.map((p, i) => cardHtml(p, i)).join('');
+    lucide.createIcons();
+  }
+
+  async function loadProducts(reset) {
+    const grid = document.getElementById('productsGrid');
+    if (reset) grid.innerHTML = '<div class="product-card skel" style="height:210px;"></div><div class="product-card skel" style="height:210px;"></div>';
+
+    let query = supabase.from('products').select('*, profiles(full_name)').eq('status', 'active');
+    if (currentCategory) query = query.eq('category', currentCategory);
+    query = sortAscending ? query.order('price', { ascending: true }) : query.order('created_at', { ascending: false });
+    query = query.range(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE - 1);
+
+    const { data, error } = await query;
+
+    if (error) { grid.innerHTML = '<div class="empty-msg">Something went wrong loading products.</div>'; return; }
+
+    const cardsHtml = (data || []).map((p, i) => cardHtml(p, i)).join('');
+
+    if (reset) {
+      grid.innerHTML = cardsHtml || '<div class="empty-msg">No products found in this category yet.<br>Be the first to post one! 🎉</div>';
+    } else {
+      grid.innerHTML += cardsHtml;
+    }
+    lucide.createIcons();
+
+    document.getElementById('loadMoreBtn').style.display = (data && data.length === PAGE_SIZE) ? 'block' : 'none';
+  }
+
+  async function loadCartCount() {
+    const user = await getCurrentUser();
+    if (!user) return;
+    const { count } = await supabase.from('cart').select('*', { count: 'exact', head: true }).eq('user_id', user.id);
+    if (count > 0) {
+      const badge = document.getElementById('cartCount');
+      badge.style.display = 'flex';
+      badge.textContent = count;
+    }
+  }
+
+  if (currentCategory) {
+    document.querySelectorAll('.chip-tile').forEach(c => {
+      c.classList.toggle('active', c.dataset.cat === currentCategory);
+    });
+    document.getElementById('sectionTitle').textContent = currentCategory;
+  }
+
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase();
+    document.querySelectorAll('#productsGrid .product-name').forEach(nameEl => {
+      const card = nameEl.closest('.product-card');
+      card.style.display = nameEl.textContent.toLowerCase().includes(term) ? '' : 'none';
+    });
+  });
+
+  loadBoosted();
+  loadProducts(true);
+  loadCartCount();
+  lucide.createIcons();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Log In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<div class="screen">
+  <div class="topbar"><a href="welcome.html" class="back-btn">←</a></div>
+
+  <div class="headline">Welcome <span class="accent">back</span></div>
+  <div class="subtext">Log in to continue to your campus world.</div>
+
+  <div class="form-group">
+    <label class="form-label">Email Address</label>
+    <div class="input-wrap"><span class="input-icon"><i data-lucide="mail" width="16" height="16"></i></span>
+      <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com"></div>
+    <div class="error-text" id="err-loginEmail">Please enter a valid email</div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Password</label>
+    <div class="input-wrap"><span class="input-icon"><i data-lucide="lock" width="16" height="16"></i></span>
+      <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password">
+      <button type="button" class="toggle-visibility" onclick="toggleShow('loginPassword', this)">Show</button></div>
+    <div class="error-text" id="err-loginPassword">Please enter your password</div>
+  </div>
+
+  <div class="link-row" style="text-align:right; margin-bottom: 18px;">
+    <a href="#" id="forgotLink">Forgot Password?</a>
+  </div>
+
+  <div class="error-text" id="err-general" style="text-align:center;margin-bottom:12px;"></div>
+
+  <button class="btn btn-primary" id="loginBtn">Log In</button>
+  <div class="link-row">Don't have an account? <a href="signup.html">Sign Up</a></div>
+</div>
+
+<script type="module">
+  import { supabase } from './supabase-config.js';
+
+  document.getElementById('loginBtn').addEventListener('click', submitLogin);
+
+  window.toggleShow = function(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
+    else { input.type = 'password'; btn.textContent = 'Show'; }
+  };
+
+  document.getElementById('forgotLink').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!email) { alert('Enter your email above first, then tap "Forgot Password?" again.'); return; }
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) alert(error.message);
+    else alert('Password reset link sent to ' + email);
+  });
+
+  async function submitLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value;
+    const errGeneral = document.getElementById('err-general');
+    errGeneral.textContent = '';
+    let valid = true;
+
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    document.getElementById('err-loginEmail').classList.toggle('show', !emailOk);
+    if (!emailOk) valid = false;
+
+    document.getElementById('err-loginPassword').classList.toggle('show', pass.length < 1);
+    if (pass.length < 1) valid = false;
+
+    if (!valid) return;
+
+    const loginBtn = document.getElementById('loginBtn');
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Logging in...';
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+
+    if (error) {
+      errGeneral.textContent = error.message;
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Log In';
+      return;
+    }
+
+    window.location.href = 'home.html';
+  }
+
+  lucide.createIcons();
+</script>
+
+</body>
+</html>

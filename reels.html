@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Reels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { padding: 0; overflow: hidden; background: #000; }
+  .reels-feed { height: 100vh; max-width: 480px; margin: 0 auto; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; position: relative; }
+  .reels-feed::-webkit-scrollbar { display: none; }
+  .reel-slide { height: 100vh; width: 100%; scroll-snap-align: start; position: relative; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .reel-slide video, .reel-slide img { width: 100%; height: 100%; object-fit: cover; }
+  .reel-vignette-top { position: absolute; top: 0; left: 0; right: 0; height: 120px; background: linear-gradient(180deg, rgba(0,0,0,0.55), transparent); z-index: 2; pointer-events: none; }
+  .reel-vignette-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 260px; background: linear-gradient(0deg, rgba(0,0,0,0.75), transparent); z-index: 2; pointer-events: none; }
+
+  .reel-tabs { position: fixed; top: 16px; left: 0; right: 0; max-width: 480px; margin: 0 auto; display: flex; justify-content: center; gap: 22px; z-index: 20; }
+  .reel-tab { color: rgba(255,255,255,0.6); font-size: 15px; font-weight: 700; padding-bottom: 6px; border-bottom: 2px solid transparent; cursor: pointer; }
+  .reel-tab.active { color: #fff; border-color: var(--orange); }
+
+  .reel-info-block { position: absolute; bottom: 100px; left: 16px; right: 90px; z-index: 10; color: #fff; }
+  .reel-poster-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .reel-poster-avatar { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #fff; overflow: hidden; position: relative; flex-shrink: 0; }
+  .reel-username { font-weight: 700; font-size: 14px; }
+  .reel-verified { font-size: 9px; background: rgba(255,138,61,0.9); color: #fff; padding: 2px 6px; border-radius: 7px; font-weight: 700; display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; }
+  .reel-caption { font-size: 13px; line-height: 1.4; margin-bottom: 8px; }
+  .reel-sound-row { display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: 0.9; }
+
+  .reel-actions { position: absolute; bottom: 100px; right: 12px; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .reel-action-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .reel-action-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .reel-action-icon.liked { color: var(--lime); }
+  .shop-dot { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; background: var(--orange); border-radius: 50%; border: 1.5px solid #000; }
+
+  .double-tap-heart { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(0); font-size: 90px; color: var(--lime); z-index: 15; pointer-events: none; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4)); }
+  .double-tap-heart.burst { animation: heartBurst 0.7s ease; }
+  @keyframes heartBurst { 0% { transform: translate(-50%,-50%) scale(0); opacity: 1; } 40% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.3); opacity: 0; } }
+
+  .mute-indicator { position: absolute; top: 60px; right: 16px; width: 34px; height: 34px; background: rgba(0,0,0,0.4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; z-index: 10; }
+
+  .comments-sheet { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%); width: 100%; max-width: 480px; height: 65vh; background: var(--bg); border-radius: 22px 22px 0 0; z-index: 50; transition: transform 0.3s cubic-bezier(.2,.9,.3,1); display: flex; flex-direction: column; box-shadow: 0 -20px 50px rgba(0,0,0,0.5); }
+  .comments-sheet.open { transform: translateX(-50%) translateY(0); }
+  .sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 4px; margin: 10px auto; }
+  .sheet-header { display: flex; justify-content: space-between; align-items: center; padding: 4px 18px 14px; font-weight: 700; font-size: 15px; border-bottom: 1px solid var(--border); }
+  .comments-list { flex: 1; overflow-y: auto; padding: 14px 18px; }
+  .comment-row { display: flex; gap: 10px; margin-bottom: 18px; }
+  .comment-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; overflow: hidden; }
+  .comment-user { color: var(--orange); font-weight: 700; font-size: 12.5px; }
+  .comment-text { font-size: 13px; margin-top: 2px; }
+  .comment-time { font-size: 10.5px; color: var(--text-faint); margin-top: 4px; }
+  .comment-input-row { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border); }
+  .comment-input-row input { flex: 1; background: var(--bg-input); border: 1px solid var(--border); border-radius: 20px; padding: 10px 16px; color: var(--text); font-size: 13px; outline: none; }
+  .comment-send { color: var(--orange); }
+  .empty-msg { text-align: center; color: var(--text-faint); font-size: 12.5px; padding: 30px; }
+
+  .reels-bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); display: flex; justify-content: space-around; align-items: center; padding: 10px 0 14px; z-index: 20; }
+  .reels-bottom-nav .nav-item { color: rgba(255,255,255,0.6); }
+  .reels-bottom-nav .nav-item.active { color: var(--orange); }
+  .reels-bottom-nav .nav-post { box-shadow: 0 12px 28px rgba(255,138,61,0.5); }
+</style>
+</head>
+<body>
+
+<div class="reel-tabs">
+  <div class="reel-tab active" data-type="all" onclick="switchTab('all', this)">For You</div>
+  <div class="reel-tab" data-type="shop" onclick="switchTab('shop', this)">Shop</div>
+  <div class="reel-tab" data-type="fun" onclick="switchTab('fun', this)">Fun</div>
+</div>
+
+<div class="reels-feed" id="reelsFeed">
+  <div class="empty-msg" style="padding-top:50vh;color:#fff;">Loading reels...</div>
+</div>
+
+<div class="reels-bottom-nav">
+  <a href="home.html" class="nav-item"><i data-lucide="home" width="19" height="19"></i>Home</a>
+  <a href="marketplace.html" class="nav-item"><i data-lucide="shopping-bag" width="19" height="19"></i>Market</a>
+  <a href="post_reel.html" class="nav-post"><i data-lucide="plus" width="20" height="20" stroke="#fff" stroke-width="2.6"></i></a>
+  <div class="nav-item active"><i data-lucide="clapperboard" width="19" height="19"></i>Reels</div>
+  <a href="profile_owner.html" class="nav-item"><i data-lucide="user" width="19" height="19"></i>Profile</a>
+</div>
+
+<div class="comments-sheet" id="commentsSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <span id="commentsTitle">Comments</span>
+    <i data-lucide="x" width="20" height="20" style="cursor:pointer;" onclick="closeComments()"></i>
+  </div>
+  <div class="comments-list" id="commentsList"></div>
+  <div class="comment-input-row">
+    <input type="text" id="commentInput" placeholder="Add a comment...">
+    <i data-lucide="send" width="20" height="20" class="comment-send" style="cursor:pointer;" onclick="submitComment()"></i>
+  </div>
+</div>
+
+<script type="module">
+  import { supabase, getCurrentUser, getCurrentProfile, getPublicUrl, timeAgo, escapeHtml } from './supabase-config.js';
+
+  let currentTab = 'all';
+  let activeReelId = null;
+  let currentUser = null;
+
+  async function init() {
+    currentUser = await getCurrentUser();
+    loadReels();
+    lucide.createIcons();
+  }
+
+  window.switchTab = function(type, el) {
+    currentTab = type;
+    document.querySelectorAll('.reel-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    loadReels();
+  };
+
+  async function loadReels() {
+    const feed = document.getElementById('reelsFeed');
+    feed.innerHTML = '<div class="empty-msg" style="padding-top:50vh;color:#fff;">Loading reels...</div>';
+
+    let query = supabase.from('reels_videos').select('*, profiles(id, full_name, avatar_url, is_verified)');
+    if (currentTab === 'shop') query = query.not('linked_product_id', 'is', null);
+    if (currentTab === 'fun') query = query.is('linked_product_id', null);
+    query = query.order('likes_count', { ascending: false }).order('created_at', { ascending: false });
+
+    const { data, error } = await query;
+
+    if (error || !data || data.length === 0) {
+      feed.innerHTML = `<div class="reel-slide"><div class="empty-msg" style="color:#fff;">No reels here yet.<br>Be the first to post! 🎬</div></div>`;
+      return;
+    }
+
+    feed.innerHTML = data.map(r => reelSlideHtml(r)).join('');
+    lucide.createIcons();
+    setupObserver();
+    setupInteractions(data);
+  }
+
+  function reelSlideHtml(r) {
+    const poster = r.profiles || {};
+    return `
+    <div class="reel-slide" data-reel-id="${r.id}">
+      <video src="${getPublicUrl('reels', r.video_url)}" loop muted playsinline poster="${r.thumbnail_url ? getPublicUrl('reels', r.thumbnail_url) : ''}"></video>
+      <div class="reel-vignette-top"></div>
+      <div class="reel-vignette-bottom"></div>
+      <div class="double-tap-heart">❤️</div>
+      <div class="mute-indicator"><i data-lucide="volume-x" width="16" height="16"></i></div>
+
+      <div class="reel-info-block">
+        <div class="reel-poster-row">
+          <a href="profile_visitor.html?id=${poster.id}" class="reel-poster-avatar"><img src="${poster.avatar_url ? getPublicUrl('avatars', poster.avatar_url) : 'https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(poster.full_name || 'U')}"></a>
+          <div>
+            <span class="reel-username">@${escapeHtml((poster.full_name || 'user').split(' ')[0].toLowerCase())}</span>
+            ${poster.is_verified ? '<span class="reel-verified"><i data-lucide="graduation-cap" width="9" height="9"></i> Verified</span>' : ''}
+          </div>
+        </div>
+        <div class="reel-caption">${escapeHtml(r.caption || '')}</div>
+        <div class="reel-sound-row"><i data-lucide="music" width="13" height="13"></i> Original Sound · ${timeAgo(r.created_at)}</div>
+      </div>
+
+      <div class="reel-actions">
+        <div class="reel-action-btn" data-like="${r.id}">
+          <div class="reel-action-icon"><i data-lucide="heart" width="30" height="30"></i></div>
+          <span data-like-count>${r.likes_count || 0}</span>
+        </div>
+        <div class="reel-action-btn" data-comment="${r.id}">
+          <div class="reel-action-icon"><i data-lucide="message-circle" width="28" height="28"></i></div>
+          <span>${r.comments_count || 0}</span>
+        </div>
+        ${r.linked_product_id ? `
+        <div class="reel-action-btn" data-shop="${r.linked_product_id}">
+          <div class="reel-action-icon" style="position:relative;"><i data-lucide="shopping-bag" width="26" height="26"></i><div class="shop-dot"></div></div>
+          <span>Shop</span>
+        </div>` : ''}
+        <div class="reel-action-btn" data-share="${r.id}">
+          <div class="reel-action-icon"><i data-lucide="share-2" width="26" height="26"></i></div>
+          <span>Share</span>
+        </div>
+        <div class="reel-action-btn" data-save="${r.id}">
+          <div class="reel-action-icon"><i data-lucide="bookmark" width="26" height="26"></i></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function setupObserver() {
+    const slides = document.querySelectorAll('.reel-slide');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const video = entry.target.querySelector('video');
+        if (!video) return;
+        if (entry.isIntersecting) {
+          activeReelId = entry.target.dataset.reelId;
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    }, { threshold: 0.6 });
+    slides.forEach(s => observer.observe(s));
+  }
+
+  function setupInteractions(reelsData) {
+    document.querySelectorAll('.reel-slide').forEach(slide => {
+      const video = slide.querySelector('video');
+      const muteIcon = slide.querySelector('.mute-indicator');
+      let lastTap = 0;
+
+      slide.addEventListener('click', (e) => {
+        if (e.target.closest('.reel-actions') || e.target.closest('.reel-info-block')) return;
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          const reelId = slide.dataset.reelId;
+          likeReel(reelId, slide);
+          const heart = slide.querySelector('.double-tap-heart');
+          heart.classList.remove('burst'); void heart.offsetWidth; heart.classList.add('burst');
+        } else {
+          video.muted = !video.muted;
+          muteIcon.innerHTML = video.muted
+            ? '<i data-lucide="volume-x" width="16" height="16"></i>'
+            : '<i data-lucide="volume-2" width="16" height="16"></i>';
+          lucide.createIcons();
+        }
+        lastTap = now;
+      });
+    });
+
+    document.querySelectorAll('[data-like]').forEach(btn => {
+      btn.addEventListener('click', (e) => { e.stopPropagation(); likeReel(btn.dataset.like, btn.closest('.reel-slide')); });
+    });
+    document.querySelectorAll('[data-comment]').forEach(btn => {
+      btn.addEventListener('click', (e) => { e.stopPropagation(); openComments(btn.dataset.comment); });
+    });
+    document.querySelectorAll('[data-shop]').forEach(btn => {
+      btn.addEventListener('click', (e) => { e.stopPropagation(); location.href = 'product.html?id=' + btn.dataset.shop; });
+    });
+    document.querySelectorAll('[data-share]').forEach(btn => {
+      btn.addEventListener('click', (e) => { e.stopPropagation(); alert('Share link copied! (WhatsApp share coming soon)'); });
+    });
+    document.querySelectorAll('[data-save]').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!currentUser) { alert('Log in to save reels.'); return; }
+        const reelId = btn.dataset.save;
+        await supabase.from('saved_reels').upsert({ user_id: currentUser.id, reel_id: reelId });
+        btn.querySelector('.reel-action-icon').style.color = 'var(--lime)';
+      });
+    });
+  }
+
+  async function likeReel(reelId, slideEl) {
+    if (!currentUser) { alert('Please log in to like reels.'); return; }
+    const countEl = slideEl.querySelector('[data-like-count]');
+    const iconEl = slideEl.querySelector('[data-like] .reel-action-icon');
+
+    const { data: existing } = await supabase.from('content_likes').select('*').eq('user_id', currentUser.id).eq('reel_id', reelId).maybeSingle();
+
+    if (existing) {
+      await supabase.from('content_likes').delete().eq('user_id', currentUser.id).eq('reel_id', reelId);
+      countEl.textContent = Math.max(0, parseInt(countEl.textContent) - 1);
+      iconEl.classList.remove('liked');
+    } else {
+      await supabase.from('content_likes').insert({ user_id: currentUser.id, reel_id: reelId });
+      countEl.textContent = parseInt(countEl.textContent) + 1;
+      iconEl.classList.add('liked');
+    }
+  }
+
+  window.openComments = async function(reelId) {
+    activeReelId = reelId;
+    const sheet = document.getElementById('commentsSheet');
+    const list = document.getElementById('commentsList');
+    list.innerHTML = '<div class="empty-msg">Loading comments...</div>';
+    sheet.classList.add('open');
+
+    const { data } = await supabase.from('reels_comments').select('*, profiles(full_name, avatar_url)').eq('reel_id', reelId).order('created_at', { ascending: false });
+    document.getElementById('commentsTitle').textContent = `Comments (${data ? data.length : 0})`;
+
+    if (!data || data.length === 0) { list.innerHTML = '<div class="empty-msg">No comments yet. Be the first!</div>'; return; }
+
+    list.innerHTML = data.map(c => `
+      <div class="comment-row">
+        <div class="comment-avatar"><img src="${c.profiles?.avatar_url ? getPublicUrl('avatars', c.profiles.avatar_url) : 'https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(c.profiles?.full_name || 'U')}"></div>
+        <div>
+          <span class="comment-user">${escapeHtml(c.profiles?.full_name || 'User')}</span>
+          <div class="comment-text">${escapeHtml(c.content || '')}</div>
+          <div class="comment-time">${timeAgo(c.created_at)}</div>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  window.closeComments = function() {
+    document.getElementById('commentsSheet').classList.remove('open');
+  };
+
+  window.submitComment = async function() {
+    if (!currentUser) { alert('Please log in to comment.'); return; }
+    const input = document.getElementById('commentInput');
+    const text = input.value.trim();
+    if (!text || !activeReelId) return;
+
+    await supabase.from('reels_comments').insert({ reel_id: activeReelId, user_id: currentUser.id, content: text });
+    input.value = '';
+    openComments(activeReelId);
+  };
+
+  init();
+</script>
+
+</body>
+</html>

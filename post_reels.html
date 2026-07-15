@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Post Reel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  body { padding: 0; }
+  .pr-body { max-width: 420px; margin: 0 auto; padding: 18px 18px 40px; }
+  .upload-video-box { width: 100%; aspect-ratio: 9/13; background: var(--bg-card); border: 1.5px dashed var(--border); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text-faint); font-size: 13px; cursor: pointer; overflow: hidden; position: relative; margin-bottom: 18px; }
+  .upload-video-box video { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
+  .upload-video-box.filled { border-style: solid; border-color: var(--lime); }
+  .caption-input { width: 100%; background: var(--bg-input); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; color: var(--text); font-size: 14px; font-family: 'Inter', sans-serif; resize: none; margin-bottom: 16px; }
+  .product-select-row { display: flex; align-items: center; gap: 10px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; cursor: pointer; }
+  .privacy-row { display: flex; gap: 10px; margin-bottom: 22px; }
+  .privacy-btn { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-input); text-align: center; font-size: 12.5px; color: var(--text-muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .privacy-btn.active { border-color: var(--orange); color: var(--text); background: rgba(255,138,61,0.08); }
+  .product-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+  .product-modal.open { display: flex; }
+  .product-modal-sheet { background: var(--bg); width: 100%; max-width: 420px; max-height: 70vh; border-radius: 20px 20px 0 0; padding: 18px; overflow-y: auto; }
+  .product-pick-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; cursor: pointer; }
+  .product-pick-item:active { background: var(--bg-card); }
+  .product-pick-img { width: 44px; height: 44px; border-radius: 10px; background: var(--cream); overflow: hidden; }
+</style>
+</head>
+<body>
+
+<div class="app-header" style="background:rgba(22,19,32,0.95);">
+  <div class="header-top" style="margin-bottom:0;">
+    <a href="reels.html" class="back-btn" style="width:36px;height:36px;"><i data-lucide="x" width="18" height="18"></i></a>
+    <div class="page-title">Post Reel</div>
+    <div style="width:36px;"></div>
+  </div>
+</div>
+
+<div class="pr-body">
+
+  <input type="file" id="videoInput" accept="video/*" class="hidden" onchange="handleVideoSelect()">
+  <div class="upload-video-box" id="uploadBox" onclick="document.getElementById('videoInput').click()">
+    <i data-lucide="video" width="34" height="34"></i>
+    <span>Tap to upload a video</span>
+  </div>
+
+  <textarea class="caption-input" id="captionInput" rows="3" placeholder="Write a caption..."></textarea>
+
+  <div class="product-select-row" id="productSelectRow" onclick="openProductModal()">
+    <i data-lucide="shopping-bag" width="18" height="18" style="color:var(--text-muted);"></i>
+    <span id="productSelectLabel" style="flex:1;color:var(--text-muted);font-size:13.5px;">Link a product (optional)</span>
+    <i data-lucide="chevron-right" width="16" height="16" style="color:var(--text-faint);"></i>
+  </div>
+
+  <label class="form-label">Who can see this?</label>
+  <div class="privacy-row">
+    <div class="privacy-btn active" data-privacy="public" onclick="setPrivacy('public', this)"><i data-lucide="globe" width="16" height="16"></i> Public</div>
+    <div class="privacy-btn" data-privacy="followers" onclick="setPrivacy('followers', this)"><i data-lucide="users" width="16" height="16"></i> Followers</div>
+    <div class="privacy-btn" data-privacy="private" onclick="setPrivacy('private', this)"><i data-lucide="lock" width="16" height="16"></i> Private</div>
+  </div>
+
+  <div class="error-text" id="err-general" style="text-align:center;margin-bottom:12px;"></div>
+
+  <button class="btn btn-primary" id="postBtn">Post Reel</button>
+</div>
+
+<div class="product-modal" id="productModal">
+  <div class="product-modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-weight:700;font-size:15px;">Select a product</div>
+      <i data-lucide="x" width="20" height="20" style="cursor:pointer;" onclick="closeProductModal()"></i>
+    </div>
+    <div id="productPickList"><div class="empty-msg" style="padding:20px;text-align:center;color:var(--text-faint);">Loading your products...</div></div>
+  </div>
+</div>
+
+<script type="module">
+  import { supabase, requireAuth, formatPrice, getPublicUrl } from './supabase-config.js';
+
+  let selectedVideoFile = null;
+  let selectedThumbnailBlob = null;
+  let selectedPrivacy = 'public';
+  let selectedProductId = null;
+  let currentUser = null;
+
+  async function init() {
+    currentUser = await requireAuth();
+    if (!currentUser) return;
+    lucide.createIcons();
+  }
+
+  window.handleVideoSelect = function() {
+    const input = document.getElementById('videoInput');
+    const file = input.files[0];
+    if (!file) return;
+    selectedVideoFile = file;
+
+    const box = document.getElementById('uploadBox');
+    box.classList.add('filled');
+    box.innerHTML = '';
+    const video = document.createElement('video');
+    video.src = URL.createObjectURL(file);
+    video.muted = true;
+    video.playsInline = true;
+    video.autoplay = true;
+    video.loop = true;
+    box.appendChild(video);
+
+    video.addEventListener('loadeddata', () => {
+      video.currentTime = 0.3;
+    });
+    video.addEventListener('seeked', () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(blob => { selectedThumbnailBlob = blob; }, 'image/jpeg', 0.8);
+    }, { once: true });
+  };
+
+  window.setPrivacy = function(value, el) {
+    selectedPrivacy = value;
+    document.querySelectorAll('.privacy-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  };
+
+  window.openProductModal = async function() {
+    document.getElementById('productModal').classList.add('open');
+    const list = document.getElementById('productPickList');
+    const { data } = await supabase.from('products').select('*').eq('seller_id', currentUser.id).eq('status', 'active');
+
+    if (!data || data.length === 0) {
+      list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-faint);font-size:12.5px;">You have no active products to link. Post a product first!</div>';
+      return;
+    }
+
+    list.innerHTML = `<div class="product-pick-item" onclick="clearProduct()"><i data-lucide="x-circle" width="20" height="20" style="color:var(--text-faint);"></i><span style="font-size:13px;color:var(--text-muted);">No product (entertainment only)</span></div>` +
+      data.map(p => `
+        <div class="product-pick-item" onclick="selectProduct('${p.id}', '${p.name.replace(/'/g, "\\'")}')">
+          <div class="product-pick-img"><img src="${p.image_url ? getPublicUrl('products', p.image_url) : 'https://via.placeholder.com/100'}"></div>
+          <div><div style="font-size:13px;font-weight:600;">${p.name}</div><div style="font-size:11.5px;color:var(--text-muted);">${formatPrice(p.price)}</div></div>
+        </div>
+      `).join('');
+    lucide.createIcons();
+  };
+
+  window.closeProductModal = function() { document.getElementById('productModal').classList.remove('open'); };
+  window.clearProduct = function() {
+    selectedProductId = null;
+    document.getElementById('productSelectLabel').textContent = 'Link a product (optional)';
+    closeProductModal();
+  };
+  window.selectProduct = function(id, name) {
+    selectedProductId = id;
+    document.getElementById('productSelectLabel').textContent = '🛍️ ' + name;
+    document.getElementById('productSelectLabel').style.color = 'var(--text)';
+    closeProductModal();
+  };
+
+  document.getElementById('postBtn').addEventListener('click', async () => {
+    const errEl = document.getElementById('err-general');
+    errEl.textContent = '';
+
+    if (!selectedVideoFile) { errEl.textContent = 'Please upload a video first.'; return; }
+
+    const postBtn = document.getElementById('postBtn');
+    postBtn.disabled = true;
+    postBtn.textContent = 'Uploading...';
+
+    try {
+      const videoPath = currentUser.id + '/' + Date.now() + '_' + selectedVideoFile.name;
+      const { error: videoErr } = await supabase.storage.from('reels').upload(videoPath, selectedVideoFile);
+      if (videoErr) throw videoErr;
+
+      let thumbPath = null;
+      if (selectedThumbnailBlob) {
+        thumbPath = currentUser.id + '/' + Date.now() + '_thumb.jpg';
+        await supabase.storage.from('reels').upload(thumbPath, selectedThumbnailBlob);
+      }
+
+      const { error: insertErr } = await supabase.from('reels_videos').insert({
+        poster_id: currentUser.id,
+        video_url: videoPath,
+        thumbnail_url: thumbPath,
+        caption: document.getElementById('captionInput').value.trim(),
+        linked_product_id: selectedProductId,
+        privacy: selectedPrivacy,
+        likes_count: 0,
+        comments_count: 0
+      });
+      if (insertErr) throw insertErr;
+
+      window.location.href = 'reels.html';
+    } catch (err) {
+      errEl.textContent = 'Something went wrong: ' + err.message;
+      postBtn.disabled = false;
+      postBtn.textContent = 'Post Reel';
+    }
+  });
+
+  init();
+</script>
+
+</body>
+</html>

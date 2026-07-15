@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Post Product</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  body { padding: 0; }
+  .pp-body { max-width: 420px; margin: 0 auto; padding: 18px 18px 40px; }
+  .photo-upload-box { width: 100%; background: var(--bg-card); border: 1.5px dashed var(--lime); border-radius: 18px; padding: 16px; margin-bottom: 6px; }
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .photo-tile { aspect-ratio: 1; border-radius: 12px; overflow: hidden; position: relative; background: var(--bg-input); display: flex; align-items: center; justify-content: center; }
+  .photo-tile img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-tile .remove-photo { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; background: rgba(0,0,0,0.65); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; z-index: 2; }
+  .photo-tile-empty { border: 1.5px dashed var(--border); flex-direction: column; gap: 6px; color: var(--text-faint); font-size: 11.5px; cursor: pointer; }
+  .photo-hint { font-size: 11px; color: var(--text-faint); text-align: center; margin-bottom: 18px; }
+  .swatch-picker { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .swatch-picker .swatch { cursor: pointer; }
+  .swatch-picker .swatch.selected { border-color: var(--orange); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--orange); }
+  .add-swatch-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px dashed var(--border); display: flex; align-items: center; justify-content: center; color: var(--lime); cursor: pointer; }
+  .size-picker { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .size-tag { padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-input); font-size: 13px; color: var(--text-muted); cursor: pointer; }
+  .size-tag.selected { border-color: var(--orange); color: var(--text); background: rgba(255,138,61,0.08); }
+  .add-size-btn { width: 38px; height: 38px; border-radius: 10px; border: 1.5px dashed var(--border); display: flex; align-items: center; justify-content: center; color: var(--lime); cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="app-header" style="background:rgba(22,19,32,0.95);">
+  <div class="header-top" style="margin-bottom:0;">
+    <a href="marketplace.html" class="back-btn" style="width:36px;height:36px;"><i data-lucide="x" width="18" height="18"></i></a>
+    <div class="page-title">Post Product</div>
+    <div style="width:36px;"></div>
+  </div>
+</div>
+
+<div class="pp-body">
+
+  <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoSelect(event)">
+  <div class="photo-upload-box">
+    <div class="photo-grid" id="photoGrid">
+      <div class="photo-tile photo-tile-empty" data-slot="0" onclick="triggerUpload(0)">
+        <i data-lucide="image-plus" width="26" height="26"></i>
+        <span>Photo 1</span>
+      </div>
+      <div class="photo-tile photo-tile-empty" data-slot="1" onclick="triggerUpload(1)">
+        <i data-lucide="image-plus" width="26" height="26"></i>
+        <span>Photo 2</span>
+      </div>
+    </div>
+  </div>
+  <div class="photo-hint">Both photos required · compressed automatically to save space</div>
+
+  <div class="form-group">
+    <label class="form-label">Product Name</label>
+    <input type="text" class="form-input" id="nameInput" style="padding-left:14px;" placeholder="Enter product name">
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Price (TSh)</label>
+    <input type="number" class="form-input" id="priceInput" style="padding-left:14px;" placeholder="Enter price">
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Category</label>
+    <select class="form-select" id="categoryInput" style="padding-left:14px;">
+      <option value="Clothes">Clothes</option>
+      <option value="Electronics" selected>Electronics</option>
+      <option value="Furniture">Furniture</option>
+      <option value="Beauty">Beauty</option>
+      <option value="Sports">Sports</option>
+      <option value="Books">Books</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Description</label>
+    <textarea class="form-input" id="descInput" style="padding-left:14px;" rows="4" placeholder="Describe your product..."></textarea>
+  </div>
+
+  <label class="form-label">Colors</label>
+  <div class="swatch-picker" id="swatchPicker">
+    <div class="swatch selected" style="background:#000000;" data-color="#000000" onclick="toggleSwatch(this)"></div>
+    <div class="swatch" style="background:#ffffff;border:1px solid var(--border);" data-color="#ffffff" onclick="toggleSwatch(this)"></div>
+    <div class="swatch" style="background:#E03B3B;" data-color="#E03B3B" onclick="toggleSwatch(this)"></div>
+    <div class="swatch" style="background:#2A5CE0;" data-color="#2A5CE0" onclick="toggleSwatch(this)"></div>
+    <div class="swatch" style="background:#8A8A8A;" data-color="#8A8A8A" onclick="toggleSwatch(this)"></div>
+    <div class="swatch" style="background:#C6F135;" data-color="#C6F135" onclick="toggleSwatch(this)"></div>
+    <input type="color" id="customColorInput" class="hidden" onchange="addCustomColor()">
+    <div class="add-swatch-btn" onclick="document.getElementById('customColorInput').click()"><i data-lucide="plus" width="16" height="16"></i></div>
+  </div>
+
+  <label class="form-label">Sizes (optional)</label>
+  <div class="size-picker" id="sizePicker">
+    <div class="add-size-btn" onclick="addCustomSize()"><i data-lucide="plus" width="16" height="16"></i></div>
+  </div>
+
+  <div class="error-text" id="err-general" style="text-align:center;margin-bottom:12px;"></div>
+
+  <button class="btn btn-primary" id="postBtn"><i data-lucide="package" width="16" height="16"></i> Post Product</button>
+</div>
+
+<script type="module">
+  import { supabase, requireAuth } from './supabase-config.js';
+
+  let photoBlobs = [null, null];
+  let activeSlot = 0;
+  let selectedColors = ['#000000'];
+  let selectedSizes = [];
+  let currentUser = null;
+
+  async function init() {
+    currentUser = await requireAuth();
+    if (!currentUser) return;
+    lucide.createIcons();
+  }
+
+  function compressImage(file, maxDim = 1080, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxDim) { height = (height * maxDim) / width; width = maxDim; }
+        else if (height > maxDim) { width = (width * maxDim) / height; height = maxDim; }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  window.triggerUpload = function(slot) {
+    activeSlot = slot;
+    document.getElementById('photoInput').click();
+  };
+
+  window.handlePhotoSelect = async function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const tile = document.querySelector(`[data-slot="${activeSlot}"]`);
+    tile.innerHTML = '<span style="font-size:11px;color:var(--text-faint);">Compressing...</span>';
+
+    const compressedBlob = await compressImage(file);
+    photoBlobs[activeSlot] = compressedBlob;
+
+    tile.className = 'photo-tile';
+    tile.innerHTML = `
+      <img src="${URL.createObjectURL(compressedBlob)}">
+      <div class="remove-photo" data-remove="${activeSlot}"><i data-lucide="x" width="12" height="12"></i></div>
+    `;
+    lucide.createIcons();
+    document.querySelector(`[data-remove="${activeSlot}"]`).addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      photoBlobs[activeSlot] = null;
+      resetSlot(activeSlot);
+    });
+
+    e.target.value = '';
+  };
+
+  function resetSlot(slot) {
+    const grid = document.getElementById('photoGrid');
+    grid.children[slot].outerHTML = `
+      <div class="photo-tile photo-tile-empty" data-slot="${slot}" onclick="triggerUpload(${slot})">
+        <i data-lucide="image-plus" width="26" height="26"></i>
+        <span>Photo ${slot + 1}</span>
+      </div>`;
+    lucide.createIcons();
+  }
+
+  window.toggleSwatch = function(el) {
+    const color = el.dataset.color;
+    el.classList.toggle('selected');
+    if (el.classList.contains('selected')) {
+      if (!selectedColors.includes(color)) selectedColors.push(color);
+    } else {
+      selectedColors = selectedColors.filter(c => c !== color);
+    }
+  };
+
+  window.addCustomColor = function() {
+    const color = document.getElementById('customColorInput').value;
+    const picker = document.getElementById('swatchPicker');
+    const addBtn = picker.querySelector('.add-swatch-btn');
+    const swatch = document.createElement('div');
+    swatch.className = 'swatch selected';
+    swatch.style.background = color;
+    swatch.dataset.color = color;
+    swatch.onclick = () => toggleSwatch(swatch);
+    picker.insertBefore(swatch, addBtn);
+    selectedColors.push(color);
+  };
+
+  window.addCustomSize = function() {
+    const size = prompt('Enter a size (e.g. 42, XL, One Size):');
+    if (!size) return;
+    const picker = document.getElementById('sizePicker');
+    const addBtn = picker.querySelector('.add-size-btn');
+    const tag = document.createElement('div');
+    tag.className = 'size-tag selected';
+    tag.textContent = size;
+    tag.onclick = () => {
+      tag.classList.toggle('selected');
+      selectedSizes = tag.classList.contains('selected') ? [...selectedSizes, size] : selectedSizes.filter(s => s !== size);
+    };
+    picker.insertBefore(tag, addBtn);
+    selectedSizes.push(size);
+  };
+
+  document.getElementById('postBtn').addEventListener('click', async () => {
+    const errEl = document.getElementById('err-general');
+    errEl.textContent = '';
+
+    const name = document.getElementById('nameInput').value.trim();
+    const price = document.getElementById('priceInput').value;
+    const category = document.getElementById('categoryInput').value;
+    const description = document.getElementById('descInput').value.trim();
+
+    if (!photoBlobs[0] || !photoBlobs[1]) { errEl.textContent = 'Please upload both photos.'; return; }
+    if (!name) { errEl.textContent = 'Please enter a product name.'; return; }
+    if (!price || price <= 0) { errEl.textContent = 'Please enter a valid price.'; return; }
+
+    const postBtn = document.getElementById('postBtn');
+    postBtn.disabled = true;
+    postBtn.innerHTML = 'Uploading...';
+
+    try {
+      const uploadedPaths = [];
+      for (let i = 0; i < photoBlobs.length; i++) {
+        const path = currentUser.id + '/' + Date.now() + '_' + i + '.jpg';
+        const { error } = await supabase.storage.from('products').upload(path, photoBlobs[i], { contentType: 'image/jpeg' });
+        if (error) throw error;
+        uploadedPaths.push(path);
+      }
+
+      const { error: insertErr } = await supabase.from('products').insert({
+        seller_id: currentUser.id,
+        name: name,
+        price: parseFloat(price),
+        category: category,
+        description: description,
+        image_url: uploadedPaths[0],
+        image_urls: uploadedPaths,
+        color_swatches: selectedColors,
+        size_options: selectedSizes.length ? selectedSizes : null,
+        status: 'active',
+        views_count: 0
+      });
+      if (insertErr) throw insertErr;
+
+      window.location.href = 'marketplace.html';
+    } catch (err) {
+      errEl.textContent = 'Something went wrong: ' + err.message;
+      postBtn.disabled = false;
+      postBtn.innerHTML = '<i data-lucide="package" width="16" height="16"></i> Post Product';
+      lucide.createIcons();
+    }
+  });
+
+  init();
+</script>
+
+</body>
+</html>

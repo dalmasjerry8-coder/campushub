@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Cart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  body { padding: 0; }
+  .cart-body { padding: 18px; max-width: 420px; margin: 0 auto; }
+  .seller-header { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; }
+  .seller-header:first-of-type { margin-top: 4px; }
+  .seller-header img { width: 34px; height: 34px; border-radius: 50%; }
+  .seller-header-name { font-size: 13.5px; font-weight: 700; }
+  .seller-header-badge { font-size: 10px; color: var(--lime); display: flex; align-items: center; gap: 3px; }
+  .cart-item { display: flex; gap: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; position: relative; box-shadow: 0 10px 24px rgba(0,0,0,0.25); }
+  .cart-item-img { width: 64px; height: 64px; border-radius: 12px; background: var(--cream); overflow: hidden; flex-shrink: 0; }
+  .cart-item-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .cart-item-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+  .cart-item-bottom { display: flex; align-items: center; justify-content: space-between; }
+  .qty-row-sm { display: flex; align-items: center; gap: 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; }
+  .qty-btn-sm { color: var(--lime); cursor: pointer; display: flex; }
+  .cart-item-price { font-size: 13px; font-weight: 700; }
+  .remove-btn { position: absolute; top: 10px; right: 10px; color: var(--red); cursor: pointer; }
+  .note-input { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 12px; color: var(--text); margin-bottom: 12px; font-family: 'Inter', sans-serif; }
+  .subtotal-row { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 12px; }
+  .subtotal-row b { color: var(--lime); font-size: 15px; }
+  .seller-place-btn { width: 100%; padding: 14px; border-radius: 12px; background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: #fff; border: none; font-size: 13.5px; font-weight: 700; margin-bottom: 14px; cursor: pointer; box-shadow: 0 10px 24px rgba(255,138,61,0.35); }
+  .divider-line { height: 1px; background: var(--border); margin: 24px 0; }
+  .empty-state, .success-state { display: none; flex-direction: column; align-items: center; text-align: center; padding: 90px 30px 40px; }
+  .empty-state.show, .success-state.show { display: flex; }
+  .state-icon-circle { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; background: var(--bg-card); border: 1px solid var(--border); box-shadow: 0 14px 30px rgba(0,0,0,0.3); }
+  .state-title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .state-sub { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 28px; }
+  .state-sub b { color: var(--lime); }
+  .loading-msg { padding: 60px 18px; text-align: center; color: var(--text-faint); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-top" style="margin-bottom:0;">
+    <a href="marketplace.html" class="back-btn" style="width:36px;height:36px;"><i data-lucide="arrow-left" width="18" height="18"></i></a>
+    <div class="page-title" id="cartTitle">Cart</div>
+    <div style="width:36px;"></div>
+  </div>
+</div>
+
+<div id="loadingMsg" class="loading-msg">Loading your cart...</div>
+<div id="cartNormal" class="cart-body hidden"></div>
+
+<div id="cartEmpty" class="empty-state">
+  <div class="state-icon-circle"><i data-lucide="shopping-bag" width="36" height="36" style="color:var(--text-faint);"></i></div>
+  <div class="state-title">Your cart is empty</div>
+  <div class="state-sub">Looks like you haven't added anything yet.</div>
+  <a href="marketplace.html" class="btn btn-primary" style="max-width:260px;">Browse Marketplace</a>
+</div>
+
+<div id="cartSuccess" class="success-state">
+  <div class="state-icon-circle" style="background:rgba(198,241,53,0.1);border-color:var(--lime);"><i data-lucide="check-circle-2" width="40" height="40" style="color:var(--lime);"></i></div>
+  <div class="state-title">Order Sent!</div>
+  <div class="state-sub">Your order request was sent to <b id="successSeller">the seller</b>. Contact them to arrange pickup and payment.</div>
+  <button class="btn btn-secondary-outline" style="max-width:260px;" onclick="location.reload()">Back to Cart</button>
+  <button class="btn btn-primary" style="max-width:260px;" id="successContactBtn">Contact Seller</button>
+</div>
+
+<script type="module">
+  import { supabase, requireAuth, formatPrice, getPublicUrl, escapeHtml } from './supabase-config.js';
+
+  let cartData = [];
+
+  async function init() {
+    const user = await requireAuth();
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from('cart')
+      .select('*, products(*, profiles(id, full_name, phone, is_verified))')
+      .eq('user_id', user.id);
+
+    document.getElementById('loadingMsg').classList.add('hidden');
+
+    if (error || !data || data.length === 0) {
+      document.getElementById('cartTitle').textContent = 'Cart (0)';
+      document.getElementById('cartEmpty').classList.add('show');
+      lucide.createIcons();
+      return;
+    }
+
+    cartData = data;
+    document.getElementById('cartTitle').textContent = `Cart (${data.length})`;
+    render();
+  }
+
+  function render() {
+    const container = document.getElementById('cartNormal');
+    container.classList.remove('hidden');
+
+    const groups = {};
+    cartData.forEach(item => {
+      const seller = item.products?.profiles;
+      if (!seller) return;
+      if (!groups[seller.id]) groups[seller.id] = { seller, items: [] };
+      groups[seller.id].items.push(item);
+    });
+
+    container.innerHTML = Object.values(groups).map((group, gi) => {
+      const subtotal = group.items.reduce((sum, item) => sum + (item.products.price * item.quantity), 0);
+      return `
+        <div class="seller-header animate-in" style="animation-delay:${gi * 0.08}s;">
+          <img src="https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(group.seller.full_name)}">
+          <div><div class="seller-header-name">${escapeHtml(group.seller.full_name)}</div>
+          ${group.seller.is_verified ? '<div class="seller-header-badge"><i data-lucide="badge-check" width="11" height="11"></i> Verified Student</div>' : ''}</div>
+        </div>
+        ${group.items.map((item, ii) => `
+          <div class="cart-item animate-in" style="animation-delay:${(gi * 0.08) + (ii * 0.05)}s;" data-cart-id="${item.id}">
+            <div class="remove-btn" data-remove="${item.id}"><i data-lucide="trash-2" width="16" height="16"></i></div>
+            <div class="cart-item-img"><img src="${item.products.image_url ? getPublicUrl('products', item.products.image_url) : 'https://via.placeholder.com/150'}"></div>
+            <div style="flex:1;">
+              <div class="cart-item-name">${escapeHtml(item.products.name)}</div>
+              <div class="cart-item-meta">${item.color ? 'Color: ' + escapeHtml(item.color) : ''} ${item.size ? '· Size: ' + escapeHtml(item.size) : ''}</div>
+              <div class="cart-item-bottom">
+                <div class="qty-row-sm">
+                  <div class="qty-btn-sm" data-qty-minus="${item.id}"><i data-lucide="minus" width="13" height="13"></i></div>
+                  <div>${item.quantity}</div>
+                  <div class="qty-btn-sm" data-qty-plus="${item.id}"><i data-lucide="plus" width="13" height="13"></i></div>
+                </div>
+                <div class="cart-item-price">${formatPrice(item.products.price * item.quantity)}</div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+        <textarea class="note-input" rows="2" placeholder="Add a note for the seller (optional) — e.g. meet at Mabibo gate after 4pm" data-note-for="${group.seller.id}"></textarea>
+        <div class="subtotal-row"><span>Subtotal</span><b>${formatPrice(subtotal)}</b></div>
+        <button class="seller-place-btn" data-place-order="${group.seller.id}" data-seller-name="${escapeHtml(group.seller.full_name)}" data-seller-phone="${group.seller.phone || ''}">Place Order with ${escapeHtml(group.seller.full_name)}</button>
+        <div class="divider-line"></div>
+      `;
+    }).join('') + `
+      <div class="trust-banner" style="display:flex;align-items:center;gap:10px;background:rgba(198,241,53,0.06);border-left:3px solid var(--lime);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--text-muted);line-height:1.4;">
+        <i data-lucide="shield-check" width="18" height="18" style="color:var(--lime);flex-shrink:0;"></i> Meet on campus in a public place and inspect the item before paying.
+      </div>`;
+
+    attachEvents();
+    lucide.createIcons();
+  }
+
+  function attachEvents() {
+    document.querySelectorAll('[data-remove]').forEach(el => el.addEventListener('click', () => removeItem(el.dataset.remove)));
+    document.querySelectorAll('[data-qty-plus]').forEach(el => el.addEventListener('click', () => changeQty(el.dataset.qtyPlus, 1)));
+    document.querySelectorAll('[data-qty-minus]').forEach(el => el.addEventListener('click', () => changeQty(el.dataset.qtyMinus, -1)));
+    document.querySelectorAll('[data-place-order]').forEach(el => el.addEventListener('click', () => placeOrder(el.dataset.placeOrder, el.dataset.sellerName, el.dataset.sellerPhone)));
+  }
+
+  async function removeItem(cartId) {
+    await supabase.from('cart').delete().eq('id', cartId);
+    cartData = cartData.filter(i => i.id !== cartId);
+    if (cartData.length === 0) {
+      document.getElementById('cartNormal').classList.add('hidden');
+      document.getElementById('cartEmpty').classList.add('show');
+      document.getElementById('cartTitle').textContent = 'Cart (0)';
+      lucide.createIcons();
+    } else {
+      document.getElementById('cartTitle').textContent = `Cart (${cartData.length})`;
+      render();
+    }
+  }
+
+  async function changeQty(cartId, delta) {
+    const item = cartData.find(i => i.id === cartId);
+    if (!item) return;
+    const newQty = Math.max(1, item.quantity + delta);
+    item.quantity = newQty;
+    await supabase.from('cart').update({ quantity: newQty }).eq('id', cartId);
+    render();
+  }
+
+  async function placeOrder(sellerId, sellerName, sellerPhone) {
+    const sellerItems = cartData.filter(i => i.products?.profiles?.id === sellerId);
+    const user = (await supabase.auth.getUser()).data.user;
+
+    for (const item of sellerItems) {
+      await supabase.from('orders').insert({
+        buyer_id: user.id, seller_id: sellerId, product_id: item.product_id,
+        quantity: item.quantity, color: item.color, size: item.size,
+        total_price: item.products.price * item.quantity, status: 'pending'
+      });
+      await supabase.from('cart').delete().eq('id', item.id);
+    }
+
+    cartData = cartData.filter(i => i.products?.profiles?.id !== sellerId);
+
+    document.getElementById('successSeller').textContent = sellerName;
+    document.getElementById('successContactBtn').onclick = () => {
+      if (!sellerPhone) { alert(sellerName + ' has not added a contact number yet.'); return; }
+      window.open('https://wa.me/' + sellerPhone.replace(/[^0-9]/g, ''), '_blank');
+    };
+    document.getElementById('cartNormal').classList.add('hidden');
+    document.getElementById('cartSuccess').classList.add('show');
+    lucide.createIcons();
+  }
+
+  init();
+  lucide.createIcons();
+</script>
+
+</body>
+</html>

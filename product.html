@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Product Details</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  body { padding: 0; }
+  .app-body { padding-bottom: 100px; }
+  .gallery { position: relative; height: 340px; background: var(--cream); overflow-x: auto; overflow-y: hidden; display: flex; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery-slide { min-width: 100%; height: 100%; scroll-snap-align: start; }
+  .gallery-slide img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 3; }
+  .gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(0,0,0,0.3); transition: all 0.2s ease; }
+  .gallery-dot.active { background: var(--orange-dark); width: 20px; border-radius: 4px; }
+  .pv-section { padding: 18px; }
+  .pv-name { font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; margin-bottom: 3px; }
+  .pv-category { font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .pv-meta { font-size: 11.5px; color: var(--text-faint); margin: 8px 0 16px; display: flex; align-items: center; gap: 14px; }
+  .pv-meta span { display: flex; align-items: center; gap: 4px; }
+  .seller-card { display: flex; align-items: center; gap: 10px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; text-decoration: none; color: inherit; box-shadow: 0 10px 24px rgba(0,0,0,0.25); }
+  .seller-avatar { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--bg-input); }
+  .seller-name-row { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; }
+  .verified-badge { font-size: 9.5px; background: rgba(255,138,61,0.15); color: var(--orange); padding: 2px 7px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+  .seller-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .visit-shop { margin-left: auto; font-size: 11.5px; color: var(--lime); font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+  .trust-banner { display: flex; align-items: center; gap: 10px; background: rgba(198,241,53,0.06); border-left: 3px solid var(--lime); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+  .pv-heading { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .pv-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
+  .swatch-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.25); }
+  .swatch.selected { border-color: var(--orange); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--orange); }
+  .size-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .size-btn { min-width: 44px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-input); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+  .size-btn.selected { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 6px 14px rgba(255,138,61,0.35); }
+  .qty-row { display: flex; align-items: center; gap: 16px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 8px 16px; width: fit-content; margin-bottom: 22px; }
+  .qty-btn { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; color: var(--orange); cursor: pointer; border-radius: 50%; background: rgba(255,138,61,0.1); }
+  .mini-row-scroll { display: flex; gap: 10px; overflow-x: auto; }
+  .mini-card { flex-shrink: 0; width: 90px; text-decoration: none; color: inherit; }
+  .mini-img { width: 90px; height: 90px; border-radius: 14px; background: var(--cream); overflow: hidden; margin-bottom: 6px; box-shadow: 0 8px 18px rgba(0,0,0,0.25); }
+  .mini-price { font-size: 11px; font-weight: 600; }
+  .report-link { font-size: 11.5px; color: var(--text-faint); margin-top: 22px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .sticky-bottom { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px; background: rgba(19,16,28,0.97); backdrop-filter: blur(14px); border-top: 1px solid var(--border); padding: 14px 18px; display: flex; align-items: center; gap: 12px; z-index: 30; box-shadow: 0 -8px 24px rgba(0,0,0,0.3); }
+  .sticky-price-block { flex-shrink: 0; }
+  .sticky-price { font-size: 16px; font-weight: 800; color: var(--lime); }
+  .sticky-price-label { font-size: 10px; color: var(--text-faint); }
+  .sticky-btn { flex: 1; padding: 13px; border-radius: 12px; font-size: 13px; font-weight: 700; text-align: center; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-contact { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-addcart { background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: #fff; box-shadow: 0 8px 20px rgba(255,138,61,0.4); }
+  .empty-msg { padding: 40px 18px; text-align: center; color: var(--text-faint); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app-body" id="pageContent">
+
+  <div class="app-header" style="background:rgba(22,19,32,0.95);">
+    <div class="header-top" style="margin-bottom:0;">
+      <a href="marketplace.html" class="back-btn" style="width:36px;height:36px;"><i data-lucide="arrow-left" width="18" height="18"></i></a>
+      <div class="page-title">Product Details</div>
+      <div style="display:flex;gap:10px;">
+        <div class="icon-btn"><i data-lucide="heart" width="17" height="17"></i></div>
+        <a href="cart.html" class="icon-btn"><i data-lucide="shopping-cart" width="17" height="17"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingMsg" class="empty-msg">Loading product...</div>
+  <div id="productContent" class="hidden"></div>
+
+</div>
+
+<script type="module">
+  import { supabase, getCurrentUser, formatPrice, timeAgo, getPublicUrl, escapeHtml } from './supabase-config.js';
+
+  const productId = new URLSearchParams(location.search).get('id');
+  let selectedColor = null;
+  let selectedSize = null;
+  let qty = 1;
+  let currentProduct = null;
+
+  if (!productId) {
+    document.getElementById('loadingMsg').textContent = 'No product specified.';
+  } else {
+    loadProduct();
+  }
+
+  async function loadProduct() {
+    const { data: product, error } = await supabase
+      .from('products')
+      .select('*, profiles(id, full_name, avatar_url, is_verified, phone)')
+      .eq('id', productId)
+      .single();
+
+    if (error || !product) {
+      document.getElementById('loadingMsg').textContent = 'Product not found — it may have been removed.';
+      return;
+    }
+
+    currentProduct = product;
+    supabase.from('products').update({ views_count: (product.views_count || 0) + 1 }).eq('id', productId).then(() => {});
+
+    const seller = product.profiles || {};
+    const colors = Array.isArray(product.color_swatches) ? product.color_swatches : [];
+    const sizes = Array.isArray(product.size_options) ? product.size_options : [];
+    if (colors.length) selectedColor = colors[0];
+    if (sizes.length) selectedSize = sizes[0];
+
+    const { count: sellerProductCount } = await supabase
+      .from('products').select('*', { count: 'exact', head: true })
+      .eq('seller_id', seller.id).eq('status', 'active');
+
+    document.getElementById('loadingMsg').classList.add('hidden');
+    const content = document.getElementById('productContent');
+    content.classList.remove('hidden');
+
+    const photos = Array.isArray(product.image_urls) && product.image_urls.length > 0
+      ? product.image_urls
+      : (product.image_url ? [product.image_url] : []);
+
+    content.innerHTML = `
+      <div class="gallery img-shine" id="gallery">
+        ${photos.length > 0
+          ? photos.map(p => `<div class="gallery-slide"><img src="${getPublicUrl('products', p)}"></div>`).join('')
+          : `<div class="gallery-slide"><img src="https://via.placeholder.com/600x600/F4F1EA/999?text=No+Image"></div>`
+        }
+        ${photos.length > 1 ? `<div class="gallery-dots" id="galleryDots">${photos.map((_, i) => `<div class="gallery-dot ${i === 0 ? 'active' : ''}"></div>`).join('')}</div>` : ''}
+      </div>
+      <div class="pv-section animate-in" style="padding-bottom:0;">
+        <div class="pv-name">${escapeHtml(product.name)}</div>
+        <div class="pv-category">${escapeHtml(product.category || '')}</div>
+        <div class="price-row" style="margin-top:8px;">
+          <span class="price-now" style="font-size:19px;">${formatPrice(product.price)}</span>
+        </div>
+        <div class="pv-meta">
+          <span><i data-lucide="clock" width="12" height="12"></i> ${timeAgo(product.created_at)}</span>
+          <span><i data-lucide="eye" width="12" height="12"></i> ${product.views_count || 0} views</span>
+        </div>
+
+        <a href="profile_visitor.html?id=${seller.id}" class="seller-card">
+          <div class="seller-avatar"><img src="${seller.avatar_url ? getPublicUrl('avatars', seller.avatar_url) : 'https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(seller.full_name || 'U')}"></div>
+          <div>
+            <div class="seller-name-row">${escapeHtml(seller.full_name || 'Unknown Seller')} ${seller.is_verified ? '<span class="verified-badge"><i data-lucide="graduation-cap" width="11" height="11"></i> Verified Student</span>' : ''}</div>
+            <div class="seller-sub">${sellerProductCount || 0} products listed</div>
+          </div>
+          <span class="visit-shop">Visit Shop <i data-lucide="chevron-right" width="14" height="14"></i></span>
+        </a>
+
+        <div class="trust-banner"><i data-lucide="shield-check" width="18" height="18" style="color:var(--lime);flex-shrink:0;"></i> Meet on campus in a public place and inspect the item before paying.</div>
+
+        <div class="pv-heading">Description</div>
+        <div class="pv-desc">${escapeHtml(product.description || 'No description provided.')}</div>
+
+        ${colors.length ? `
+        <div class="pv-heading">Colors</div>
+        <div class="swatch-row" id="swatchRow">
+          ${colors.map((c, i) => `<div class="swatch ${i === 0 ? 'selected' : ''}" style="background:${escapeHtml(c)};" data-color="${escapeHtml(c)}"></div>`).join('')}
+        </div>` : ''}
+
+        ${sizes.length ? `
+        <div class="pv-heading">Sizes</div>
+        <div class="size-row" id="sizeRow">
+          ${sizes.map((s, i) => `<div class="size-btn ${i === 0 ? 'selected' : ''}" data-size="${escapeHtml(s)}">${escapeHtml(s)}</div>`).join('')}
+        </div>` : ''}
+
+        <div class="pv-heading">Quantity</div>
+        <div class="qty-row">
+          <div class="qty-btn" id="qtyMinus"><i data-lucide="minus" width="14" height="14"></i></div>
+          <div id="qtyVal" style="font-weight:700;">1</div>
+          <div class="qty-btn" id="qtyPlus"><i data-lucide="plus" width="14" height="14"></i></div>
+        </div>
+
+        <div class="section-header" style="margin:0 0 12px;padding:0;"><div class="section-title" style="font-size:14px;">More from this seller</div></div>
+        <div class="mini-row-scroll" id="moreFromSeller" style="margin-bottom:24px;"><div class="empty-msg" style="padding:10px;">Loading...</div></div>
+
+        <div class="section-header" style="margin:0 0 12px;padding:0;"><div class="section-title" style="font-size:14px;">Related Products</div></div>
+      </div>
+      <div class="product-row-scroll" id="relatedProducts" style="margin-bottom:16px;padding:0 18px;"><div class="empty-msg" style="padding:10px;">Loading...</div></div>
+
+      <div class="pv-section" style="padding-top:0;">
+        <div class="report-link" id="reportBtn"><i data-lucide="flag" width="13" height="13"></i> Report this listing</div>
+      </div>
+    `;
+
+    document.querySelectorAll('#swatchRow .swatch').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#swatchRow .swatch').forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedColor = el.dataset.color;
+      });
+    });
+    document.querySelectorAll('#sizeRow .size-btn').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#sizeRow .size-btn').forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedSize = el.dataset.size;
+      });
+    });
+    document.getElementById('qtyMinus').addEventListener('click', () => { qty = Math.max(1, qty - 1); document.getElementById('qtyVal').textContent = qty; });
+    document.getElementById('qtyPlus').addEventListener('click', () => { qty++; document.getElementById('qtyVal').textContent = qty; });
+    document.getElementById('reportBtn').addEventListener('click', reportListing);
+
+    document.getElementById('stickyPrice').textContent = formatPrice(product.price);
+    document.getElementById('contactBtn').addEventListener('click', () => contactSeller(seller.phone, seller.full_name));
+    document.getElementById('addCartBtn').addEventListener('click', addToCart);
+
+    loadMoreFromSeller(seller.id);
+    loadRelated(product.category, product.id);
+    lucide.createIcons();
+
+    if (photos.length > 1) {
+      const galleryEl = document.getElementById('gallery');
+      const dots = document.querySelectorAll('#galleryDots .gallery-dot');
+      galleryEl.addEventListener('scroll', () => {
+        const index = Math.round(galleryEl.scrollLeft / galleryEl.clientWidth);
+        dots.forEach((d, i) => d.classList.toggle('active', i === index));
+      });
+    }
+  }
+
+  async function loadMoreFromSeller(sellerId) {
+    const { data } = await supabase.from('products').select('*').eq('seller_id', sellerId).neq('id', productId).eq('status', 'active').limit(5);
+    const container = document.getElementById('moreFromSeller');
+    if (!data || data.length === 0) { container.innerHTML = '<div class="empty-msg" style="padding:10px;">No other products yet.</div>'; return; }
+    container.innerHTML = data.map(p => `
+      <a href="product.html?id=${p.id}" class="mini-card">
+        <div class="mini-img"><img src="${p.image_url ? getPublicUrl('products', p.image_url) : 'https://via.placeholder.com/150'}"></div>
+        <div class="mini-price">${formatPrice(p.price)}</div>
+      </a>`).join('');
+  }
+
+  async function loadRelated(category, excludeId) {
+    const { data } = await supabase.from('products').select('*').eq('category', category).neq('id', excludeId).eq('status', 'active').limit(4);
+    const container = document.getElementById('relatedProducts');
+    if (!data || data.length === 0) { container.innerHTML = '<div class="empty-msg" style="padding:10px;">No related products yet.</div>'; return; }
+    container.innerHTML = data.map(p => `
+      <a href="product.html?id=${p.id}" style="text-decoration:none;color:inherit;">
+        <div class="product-card" style="width:130px;flex-shrink:0;">
+          <div class="product-img-well img-shine" style="height:100px;"><img src="${p.image_url ? getPublicUrl('products', p.image_url) : 'https://via.placeholder.com/150'}"></div>
+          <div class="product-info"><div class="price-row"><span class="price-now">${formatPrice(p.price)}</span></div></div>
+        </div>
+      </a>`).join('');
+  }
+
+  async function addToCart() {
+    const user = await getCurrentUser();
+    if (!user) { alert('Please log in to add items to your cart.'); location.href = 'welcome.html'; return; }
+    const { error } = await supabase.from('cart').insert({
+      user_id: user.id, product_id: productId, quantity: qty, color: selectedColor, size: selectedSize
+    });
+    if (error) alert('Could not add to cart: ' + error.message);
+    else alert('Added to cart! 🛒');
+  }
+
+  function contactSeller(phone, name) {
+    if (!phone) { alert(name + ' has not added a contact number yet.'); return; }
+    const cleaned = phone.replace(/[^0-9]/g, '');
+    window.open('https://wa.me/' + cleaned, '_blank');
+  }
+
+  async function reportListing() {
+    const user = await getCurrentUser();
+    if (!user) { alert('Please log in to report a listing.'); return; }
+    const reason = prompt('Briefly describe the issue with this listing:');
+    if (!reason) return;
+    await supabase.from('reports').insert({ user_id: user.id, description: 'Product ' + productId + ': ' + reason });
+    alert("Thanks — we've received your report.");
+  }
+
+  lucide.createIcons();
+</script>
+
+<div class="sticky-bottom">
+  <div class="sticky-price-block">
+    <div class="sticky-price" id="stickyPrice">—</div>
+    <div class="sticky-price-label">Price</div>
+  </div>
+  <button class="sticky-btn btn-contact" id="contactBtn"><i data-lucide="message-circle" width="15" height="15"></i> Contact Seller</button>
+  <button class="sticky-btn btn-addcart" id="addCartBtn"><i data-lucide="shopping-cart" width="15" height="15"></i> Add to Cart</button>
+</div>
+
+</body>
+</html>

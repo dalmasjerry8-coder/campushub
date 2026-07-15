@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  body { padding: 0; }
+  .coin-pill { margin: 14px 18px 0; background: linear-gradient(120deg, rgba(198,241,53,0.14), rgba(198,241,53,0.03)); border: 1px solid rgba(198,241,53,0.3); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .coin-left { display: flex; align-items: center; gap: 9px; font-size: 13.5px; }
+  .coin-badge { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #E8FF8C, var(--lime)); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .coin-add { background: var(--lime); color: #1a1a1a; font-size: 11.5px; font-weight: 700; padding: 7px 13px; border-radius: 10px; }
+  .cat-clothes { background: #3D2A1F; color: #FF8A3D; }
+  .cat-electronics { background: #223822; color: #8FDB4C; }
+  .cat-furniture { background: #2A2140; color: #B48CFF; }
+  .cat-beauty { background: #3D1F2E; color: #FF6FA8; }
+  .cat-sports { background: #1F2E3D; color: #4CB8DB; }
+  .cat-books { background: #3D371F; color: #E8C94C; }
+  .reel-row { display: flex; gap: 12px; overflow-x: auto; padding: 0 18px 4px; }
+  .reel-card { flex-shrink: 0; width: 118px; height: 172px; border-radius: 16px; position: relative; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.3); background: var(--bg-card); }
+  .reel-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.3); }
+  .reel-info { position: absolute; bottom: 9px; left: 9px; right: 9px; font-size: 10.5px; font-weight: 600; }
+  .empty-msg { padding: 24px 18px; text-align: center; color: var(--text-faint); font-size: 12.5px; }
+  .skel { background: linear-gradient(90deg, var(--bg-card) 25%, var(--border) 50%, var(--bg-card) 75%); background-size: 200% 100%; animation: skel 1.4s infinite; }
+  @keyframes skel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
+</head>
+<body>
+<div class="app-body">
+
+  <div class="app-header">
+    <div class="header-top">
+      <div>
+        <div class="page-title" id="greeting">Loading...</div>
+        <div id="uniTag" style="font-size:11px;color:var(--orange);background:rgba(255,138,61,0.1);padding:3px 9px;border-radius:20px;display:none;gap:4px;margin-top:6px;font-weight:600;"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="icon-btn"><i data-lucide="bell" width="18" height="18"></i></div>
+        <a href="#" id="avatarLink" class="avatar-circle"><img id="avatarImg" src="" alt=""></a>
+      </div>
+    </div>
+    <div class="search-bar" onclick="location.href='marketplace.html'">
+      <i data-lucide="search" width="16" height="16" style="flex-shrink:0;color:var(--text-faint);"></i>
+      <input type="text" placeholder="Search or ask CampusAI..." readonly>
+      <i data-lucide="mic" width="16" height="16" style="flex-shrink:0;color:var(--orange);"></i>
+    </div>
+  </div>
+
+  <div class="coin-pill" id="coinPill" style="display:none;">
+    <div class="coin-left"><div class="coin-badge"><i data-lucide="coins" width="14" height="14" style="color:#1a1a1a;"></i></div><div><b id="coinBalance">0</b> CampusCoins</div></div>
+    <div class="coin-add" onclick="location.href='campuscoin.html'">+ Earn</div>
+  </div>
+
+  <div class="section-header"><div class="section-title">Shop by Category</div></div>
+  <div class="chip-row" style="padding-left:18px;">
+    <a href="marketplace.html?category=Clothes" class="chip-tile" style="text-decoration:none;"><div class="chip-tile-icon cat-clothes"><i data-lucide="shirt" width="22" height="22"></i></div>Clothes</a>
+    <a href="marketplace.html?category=Electronics" class="chip-tile" style="text-decoration:none;"><div class="chip-tile-icon cat-electronics"><i data-lucide="headphones" width="22" height="22"></i></div>Electronics</a>
+    <a href="marketplace.html?category=Furniture" class="chip-tile" style="text-decoration:none;"><div class="chip-tile-icon cat-furniture"><i data-lucide="sofa" width="22" height="22"></i></div>Furniture</a>
+    <a href="marketplace.html?category=Beauty" class="chip-tile" style="text-decoration:none;"><div class="chip-tile-icon cat-beauty"><i data-lucide="sparkles" width="22" height="22"></i></div>Beauty</a>
+    <a href="marketplace.html?category=Sports" class="chip-tile" style="text-decoration:none;"><div class="chip-tile-icon cat-sports"><i data-lucide="dumbbell" width="22" height="22"></i></div>Sports</a>
+    <a href="marketplace.html?category=Books" class="chip-tile" style="text-decoration:none;"><div class="chip-tile-icon cat-books"><i data-lucide="book-open" width="22" height="22"></i></div>Books</a>
+  </div>
+
+  <div class="section-header"><div class="section-title"><i data-lucide="zap" width="15" height="15" fill="var(--orange)" stroke="none" style="margin-right:2px;"></i>Trending Products</div><div class="see-all" onclick="location.href='marketplace.html'">See all →</div></div>
+  <div class="product-row-scroll" id="trendingProducts">
+    <div class="product-card skel" style="width:150px;height:210px;flex-shrink:0;"></div>
+    <div class="product-card skel" style="width:150px;height:210px;flex-shrink:0;"></div>
+  </div>
+
+  <div class="section-header"><div class="section-title"><i data-lucide="play-circle" width="15" height="15" fill="var(--orange)" stroke="none" style="margin-right:2px;"></i>Trending Reels</div><div class="see-all" onclick="location.href='reels.html'">See all →</div></div>
+  <div class="reel-row" id="trendingReels">
+    <div class="reel-card skel"></div>
+    <div class="reel-card skel"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <i data-lucide="home" width="19" height="19"></i>Home
+    </div>
+    <a href="marketplace.html" class="nav-item">
+      <i data-lucide="shopping-bag" width="19" height="19"></i>Market
+    </a>
+    <a href="post_product.html" class="nav-post">
+      <i data-lucide="plus" width="20" height="20" stroke="#fff" stroke-width="2.6"></i>
+    </a>
+    <a href="reels.html" class="nav-item">
+      <i data-lucide="clapperboard" width="19" height="19"></i>Reels
+    </a>
+    <a href="#" id="profileNavLink" class="nav-item">
+      <i data-lucide="user" width="19" height="19"></i>Profile
+    </a>
+  </div>
+
+</div>
+
+<script type="module">
+  import { supabase, getCurrentProfile, formatPrice, timeAgo, getPublicUrl, escapeHtml } from './supabase-config.js';
+
+  const DEFAULT_AVATAR = 'https://api.dicebear.com/7.x/initials/svg?seed=U&backgroundColor=1E1B2E';
+
+  async function init() {
+    const profile = await getCurrentProfile();
+    const greetingEl = document.getElementById('greeting');
+    const hour = new Date().getHours();
+    let timeGreeting = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+
+    if (profile) {
+      greetingEl.textContent = `${timeGreeting}, ${profile.full_name.split(' ')[0]}`;
+      document.getElementById('avatarImg').src = profile.avatar_url ? getPublicUrl('avatars', profile.avatar_url) : DEFAULT_AVATAR;
+      document.getElementById('avatarLink').href = 'profile_owner.html';
+      document.getElementById('profileNavLink').href = 'profile_owner.html';
+      if (profile.university) {
+        const tag = document.getElementById('uniTag');
+        tag.style.display = 'inline-flex';
+        tag.textContent = '📍 ' + profile.university.split('(')[0].trim();
+      }
+      const { data: wallet } = await supabase.from('wallets').select('balance').eq('user_id', profile.id).single();
+      if (wallet) {
+        document.getElementById('coinBalance').textContent = wallet.balance;
+        document.getElementById('coinPill').style.display = 'flex';
+      }
+    } else {
+      greetingEl.textContent = `${timeGreeting}, Guest`;
+      document.getElementById('avatarImg').src = DEFAULT_AVATAR;
+      document.getElementById('avatarLink').href = 'welcome.html';
+      document.getElementById('profileNavLink').href = 'welcome.html';
+    }
+
+    loadTrendingProducts();
+    loadTrendingReels();
+  }
+
+  async function loadTrendingProducts() {
+    const container = document.getElementById('trendingProducts');
+    const { data, error } = await supabase
+      .from('products')
+      .select('*, profiles(full_name)')
+      .eq('status', 'active')
+      .order('views_count', { ascending: false })
+      .limit(8);
+
+    if (error || !data || data.length === 0) {
+      container.innerHTML = '<div class="empty-msg">No products posted yet — be the first! 🎉</div>';
+      return;
+    }
+
+    container.innerHTML = data.map((p, i) => `
+      <div class="product-card animate-in" style="width:150px;flex-shrink:0;animation-delay:${i * 0.06}s;" onclick="location.href='product.html?id=${p.id}'">
+        <div class="product-img-well img-shine">
+          <img src="${p.image_url ? getPublicUrl('products', p.image_url) : 'https://via.placeholder.com/300x300/F4F1EA/999?text=No+Image'}">
+        </div>
+        <div class="product-info">
+          <div class="product-name">${escapeHtml(p.name)}</div>
+          <div class="price-row"><span class="price-now">${formatPrice(p.price)}</span></div>
+          <div class="seller-note">by ${escapeHtml(p.profiles?.full_name || 'Unknown Seller')}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function loadTrendingReels() {
+    const container = document.getElementById('trendingReels');
+    const { data, error } = await supabase
+      .from('reels_videos')
+      .select('*, profiles(full_name)')
+      .order('likes_count', { ascending: false })
+      .limit(6);
+
+    if (error || !data || data.length === 0) {
+      container.innerHTML = '<div class="empty-msg">No reels posted yet — be the first! 🎬</div>';
+      return;
+    }
+
+    container.innerHTML = data.map((r, i) => `
+      <div class="reel-card animate-in" style="animation-delay:${i * 0.06}s;" onclick="location.href='reels.html?id=${r.id}'">
+        <img src="${r.thumbnail_url ? getPublicUrl('reels', r.thumbnail_url) : 'https://via.placeholder.com/220x320/1E1B2E/999?text=Reel'}">
+        <div class="img-overlay-bottom"></div>
+        <div class="reel-play">▶</div>
+        <div class="reel-info">${escapeHtml(r.profiles?.full_name || 'User')} · ${r.likes_count || 0}</div>
+      </div>
+    `).join('');
+  }
+
+  init();
+  lucide.createIcons();
+</script>
+
+</body>
+</html>

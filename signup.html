@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Sign Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+<script>
+  window.addEventListener('error', function(e) {
+    alert('JS ERROR: ' + e.message + '\nFile: ' + e.filename + '\nLine: ' + e.lineno);
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    alert('PROMISE ERROR: ' + (e.reason?.message || e.reason));
+  });
+</script>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<div class="screen">
+  <div class="topbar"><a href="welcome.html" class="back-btn">←</a></div>
+
+  <div class="step-indicator">
+    <div class="step-dot active" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+  </div>
+
+  <!-- ===== STEP 1: Basic Info ===== -->
+  <div id="step1">
+    <div class="headline">Create your <span class="accent">account</span></div>
+    <div class="subtext">Step 1 of 2 — let's get you started.</div>
+
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <div class="input-wrap"><span class="input-icon"><i data-lucide="user" width="16" height="16"></i></span>
+        <input type="text" class="form-input" id="fullName" placeholder="e.g. Jerry Dalmas"></div>
+      <div class="error-text" id="err-fullName">Please enter your full name</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <div class="input-wrap"><span class="input-icon"><i data-lucide="mail" width="16" height="16"></i></span>
+        <input type="email" class="form-input" id="email" placeholder="you@example.com"></div>
+      <div class="error-text" id="err-email">Please enter a valid email</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-wrap"><span class="input-icon"><i data-lucide="lock" width="16" height="16"></i></span>
+        <input type="password" class="form-input" id="password" placeholder="At least 8 characters" oninput="checkStrength()">
+        <button type="button" class="toggle-visibility" onclick="toggleShow('password', this)">Show</button></div>
+      <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+      <div id="strengthLabel" style="font-size:11.5px;margin-top:5px;font-weight:600;"></div>
+      <div class="error-text" id="err-password">Password must be at least 8 characters</div>
+    </div>
+
+    <button class="btn btn-primary" id="continueBtn" onclick="goStep2()">Continue</button>
+    <div class="link-row">Already have an account? <a href="login.html">Log In</a></div>
+  </div>
+
+  <!-- ===== STEP 2: University + Verification ===== -->
+  <div id="step2" class="hidden">
+    <div class="headline">Verify you're a <span class="accent">student</span></div>
+    <div class="subtext">Step 2 of 2 — this builds trust with other students.</div>
+
+    <div class="form-group">
+      <label class="form-label">University (Dar es Salaam)</label>
+      <div class="input-wrap"><span class="input-icon" style="color:var(--orange);"><i data-lucide="school" width="16" height="16"></i></span>
+        <select class="form-select" id="university">
+          <option value="" disabled selected>Select your university</option>
+          <option value="University of Dar es Salaam (UDSM)">University of Dar es Salaam (UDSM)</option>
+          <option value="Dar es Salaam University College of Education (DUCE)">Dar es Salaam University College of Education (DUCE)</option>
+          <option value="Ardhi University">Ardhi University</option>
+          <option value="Muhimbili University of Health and Allied Sciences (MUHAS)">Muhimbili University of Health and Allied Sciences (MUHAS)</option>
+          <option value="Dar es Salaam Institute of Technology (DIT)">Dar es Salaam Institute of Technology (DIT)</option>
+          <option value="Institute of Finance Management (IFM)">Institute of Finance Management (IFM)</option>
+          <option value="Mzumbe University - Dar Campus">Mzumbe University - Dar Campus</option>
+          <option value="Open University of Tanzania (OUT)">Open University of Tanzania (OUT)</option>
+          <option value="Tumaini University Dar es Salaam College (TUDARCo)">Tumaini University Dar es Salaam College (TUDARCo)</option>
+          <option value="College of Business Education (CBE) - Dar Campus">College of Business Education (CBE) - Dar Campus</option>
+          <option value="St. Augustine University of Tanzania - Dar Campus">St. Augustine University of Tanzania - Dar Campus</option>
+          <option value="St. Joseph University in Tanzania">St. Joseph University in Tanzania</option>
+          <option value="Cavendish University Tanzania">Cavendish University Tanzania</option>
+          <option value="International Medical and Technological University (IMTU)">International Medical and Technological University (IMTU)</option>
+          <option value="Kampala International University in Tanzania (KIUT)">Kampala International University in Tanzania (KIUT)</option>
+          <option value="National Institute of Transport (NIT)">National Institute of Transport (NIT)</option>
+          <option value="Dar es Salaam Maritime Institute (DMI)">Dar es Salaam Maritime Institute (DMI)</option>
+          <option value="Institute of Social Work (ISW)">Institute of Social Work (ISW)</option>
+          <option value="Water Institute - Dar Campus">Water Institute - Dar Campus</option>
+          <option value="Other">Other</option>
+        </select></div>
+      <div class="error-text" id="err-university">Please select your university</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Location (Dar es Salaam)</label>
+      <div class="input-wrap"><span class="input-icon" style="color:var(--orange);"><i data-lucide="map-pin" width="16" height="16"></i></span>
+        <select class="form-select" id="location">
+          <option value="" disabled selected>Select your area</option>
+          <option value="Ubungo">Ubungo</option>
+          <option value="Kinondoni">Kinondoni</option>
+          <option value="Ilala">Ilala</option>
+          <option value="Temeke">Temeke</option>
+          <option value="Kigamboni">Kigamboni</option>
+          <option value="Mwenge">Mwenge</option>
+          <option value="Sinza">Sinza</option>
+          <option value="Kijitonyama">Kijitonyama</option>
+          <option value="Mikocheni">Mikocheni</option>
+          <option value="Magomeni">Magomeni</option>
+          <option value="Mabibo">Mabibo</option>
+          <option value="Kariakoo">Kariakoo</option>
+          <option value="Mbezi">Mbezi</option>
+          <option value="Tegeta">Tegeta</option>
+          <option value="Other">Other</option>
+        </select></div>
+      <div class="error-text" id="err-location">Please select your area</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <div class="input-wrap"><span class="input-icon" style="color:var(--lime);"><i data-lucide="phone" width="16" height="16"></i></span>
+        <input type="tel" class="form-input" id="phoneInput" placeholder="e.g. 0712 345 678"></div>
+      <div class="error-text" id="err-phone">Please enter a valid phone number</div>
+    </div>
+
+    <label class="form-label">Verify your Student ID</label>
+    <div class="upload-box" id="uploadBox" onclick="document.getElementById('idFileInput').click()">
+      <input type="file" id="idFileInput" accept="image/*" class="hidden" onchange="handleFileSelect()">
+      <div id="uploadText" style="display:flex;flex-direction:column;align-items:center;gap:8px;"><i data-lucide="file-user" width="30" height="30" style="color:var(--orange);"></i>Tap to upload a photo of your Student ID</div>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="agreeTerms">
+      <label for="agreeTerms">I agree to CampusHub's <a href="#">Terms</a> & <a href="#">Privacy Policy</a></label>
+    </div>
+
+    <div class="error-text" id="err-general" style="text-align:center;margin-bottom:12px;"></div>
+
+    <button class="btn btn-primary" id="submitBtn" onclick="submitSignup()">Create Account</button>
+    <button class="btn btn-secondary-outline" onclick="goStep1()">Back</button>
+  </div>
+</div>
+
+<script type="module">
+  import { supabase } from './supabase-config.js';
+
+  let selectedFile = null;
+
+  window.toggleShow = function(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
+    else { input.type = 'password'; btn.textContent = 'Show'; }
+  };
+
+  window.checkStrength = function() {
+    const val = document.getElementById('password').value;
+    const fill = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthLabel');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const widths = ['10%','35%','65%','85%','100%'];
+    const colors = ['#FF6B6B','#FF6B6B','#FFB84D','#FFB84D','#C6F135'];
+    const labels = ['', 'Weak', 'Fair', 'Medium', 'Strong'];
+    fill.style.width = widths[score];
+    fill.style.background = colors[score];
+    label.textContent = val.length > 0 ? labels[score] : '';
+    label.style.color = colors[score];
+  };
+
+  window.goStep2 = function() {
+    const name = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const pass = document.getElementById('password').value;
+    let valid = true;
+
+    document.getElementById('err-fullName').classList.toggle('show', name.length < 2);
+    if (name.length < 2) valid = false;
+
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    document.getElementById('err-email').classList.toggle('show', !emailOk);
+    if (!emailOk) valid = false;
+
+    document.getElementById('err-password').classList.toggle('show', pass.length < 8);
+    if (pass.length < 8) valid = false;
+
+    if (!valid) return;
+
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('dot1').classList.remove('active');
+    document.getElementById('dot2').classList.add('active');
+  };
+
+  window.goStep1 = function() {
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('dot2').classList.remove('active');
+    document.getElementById('dot1').classList.add('active');
+  };
+
+  window.handleFileSelect = function() {
+    const fileInput = document.getElementById('idFileInput');
+    if (fileInput.files.length > 0) {
+      selectedFile = fileInput.files[0];
+      document.getElementById('uploadBox').classList.add('filled');
+      document.getElementById('uploadText').textContent = '✅ ' + selectedFile.name + ' selected';
+    }
+  };
+
+  window.submitSignup = async function() {
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const university = document.getElementById('university').value.trim();
+    const locationVal = document.getElementById('location').value.trim();
+    const agreed = document.getElementById('agreeTerms').checked;
+    const errGeneral = document.getElementById('err-general');
+    errGeneral.textContent = '';
+    let valid = true;
+
+    document.getElementById('err-university').classList.toggle('show', university.length < 2);
+    if (university.length < 2) valid = false;
+
+    document.getElementById('err-location').classList.toggle('show', locationVal.length < 2);
+    if (locationVal.length < 2) valid = false;
+
+    const phone = document.getElementById('phoneInput').value.trim();
+    const phoneOk = /^[0-9+\s-]{9,15}$/.test(phone);
+    document.getElementById('err-phone').classList.toggle('show', !phoneOk);
+    if (!phoneOk) valid = false;
+
+    if (!selectedFile) {
+      errGeneral.textContent = 'Please upload a photo of your Student ID.';
+      valid = false;
+    }
+
+    if (!agreed) { errGeneral.textContent = 'Please agree to the Terms & Privacy Policy.'; valid = false; }
+    if (!valid) return;
+
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creating account...';
+
+    const { data: authData, error: authError } = await supabase.auth.signUp({ email, password });
+    if (authError) {
+      errGeneral.textContent = authError.message;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Create Account';
+      return;
+    }
+
+    const userId = authData.user.id;
+
+    await supabase.from('profiles').update({
+      full_name: fullName,
+      university: university,
+      location: locationVal,
+      phone: phone,
+      is_verified: false
+    }).eq('id', userId);
+
+    const filePath = userId + '/' + Date.now() + '_' + selectedFile.name;
+    const { error: uploadError } = await supabase.storage.from('student-ids').upload(filePath, selectedFile);
+    if (!uploadError) {
+      await supabase.from('student_id_verifications').insert({
+        user_id: userId,
+        image_url: filePath,
+        status: 'pending'
+      });
+    }
+
+    const refId = new URLSearchParams(window.location.search).get('ref');
+    if (refId && refId !== userId) {
+      const { error: refError } = await supabase.from('referrals').insert({
+        referrer_id: refId, referred_id: userId, credited: true
+      });
+      if (!refError) {
+        const { data: referrerWallet } = await supabase.from('wallets').select('*').eq('user_id', refId).maybeSingle();
+        if (referrerWallet) {
+          await supabase.from('wallets').update({ balance: referrerWallet.balance + 5 }).eq('user_id', refId);
+        } else {
+          await supabase.from('wallets').insert({ user_id: refId, balance: 5 });
+        }
+        await supabase.from('transactions').insert({ user_id: refId, amount: 5, type: 'refer_friend' });
+      }
+    }
+
+    window.location.href = 'home.html';
+  };
+
+  lucide.createIcons();
+</script>
+
+</body>
+</html>

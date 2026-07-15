@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - My Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  body { padding: 0; }
+  .app-body { padding-bottom: 84px; }
+  .cover-banner { height: 110px; background: linear-gradient(120deg, var(--orange), var(--lime)); position: relative; }
+  .cover-topbar { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; }
+  .cover-icon-btn { width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.35); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; }
+  .profile-header { padding: 0 18px; text-align: center; margin-top: -46px; }
+  .profile-avatar { width: 92px; height: 92px; border-radius: 50%; border: 3px solid var(--bg); overflow: hidden; margin: 0 auto 12px; background: var(--bg-card); box-shadow: 0 14px 30px rgba(0,0,0,0.4); }
+  .profile-name-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 19px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+  .profile-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .profile-bio { font-size: 12.5px; color: var(--text-muted); margin-top: 8px; padding: 0 20px; }
+  .stats-row { display: flex; justify-content: center; gap: 34px; margin: 18px 0 10px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 16px; font-weight: 700; }
+  .stat-label { font-size: 10.5px; color: var(--text-muted); }
+  .rating-line { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+  .profile-actions { display: flex; gap: 10px; padding: 0 18px; margin-bottom: 20px; }
+  .tabs-row { display: flex; border-bottom: 1px solid var(--border); margin: 0 18px; }
+  .tab-item { flex: 1; text-align: center; padding: 12px 0; font-size: 12.5px; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .tab-item.active { color: var(--orange); border-color: var(--orange); }
+  .tab-content { padding: 16px 18px; }
+  .empty-msg { padding: 40px 18px; text-align: center; color: var(--text-faint); font-size: 12.5px; }
+  .sold-ribbon { position: absolute; top: 8px; right: -22px; background: rgba(0,0,0,0.6); color: #fff; font-size: 9px; font-weight: 700; padding: 3px 24px; transform: rotate(35deg); }
+  .coin-summary { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; text-align: center; box-shadow: 0 14px 30px rgba(0,0,0,0.3); }
+  .coin-summary-balance { font-size: 30px; font-weight: 700; color: var(--lime); font-family: 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="app-body" id="pageContent">
+  <div class="loading-msg" id="loadingMsg" style="padding:60px 18px;text-align:center;color:var(--text-faint);">Loading your profile...</div>
+</div>
+
+<div class="bottom-nav">
+  <a href="home.html" class="nav-item"><i data-lucide="home" width="19" height="19"></i>Home</a>
+  <a href="marketplace.html" class="nav-item"><i data-lucide="shopping-bag" width="19" height="19"></i>Market</a>
+  <a href="post_product.html" class="nav-post"><i data-lucide="plus" width="20" height="20" stroke="#fff" stroke-width="2.6"></i></a>
+  <a href="reels.html" class="nav-item"><i data-lucide="clapperboard" width="19" height="19"></i>Reels</a>
+  <div class="nav-item active"><i data-lucide="user" width="19" height="19"></i>Profile</div>
+</div>
+
+<script type="module">
+  import { supabase, requireAuth, getPublicUrl, formatPrice, logOut, escapeHtml } from './supabase-config.js';
+
+  async function init() {
+    const user = await requireAuth();
+    if (!user) return;
+
+    const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+    if (!profile) return;
+
+    const { count: productCount } = await supabase.from('products').select('*', { count: 'exact', head: true }).eq('seller_id', user.id);
+    const { data: wallet } = await supabase.from('wallets').select('balance').eq('user_id', user.id).single();
+
+    document.getElementById('loadingMsg')?.remove();
+
+    document.getElementById('pageContent').innerHTML = `
+      <div class="cover-banner">
+        <div class="cover-topbar">
+          <div></div>
+          <div class="cover-icon-btn" id="settingsBtn"><i data-lucide="settings" width="16" height="16"></i></div>
+        </div>
+      </div>
+      <div class="profile-header animate-in">
+        <div class="profile-avatar"><img src="${profile.avatar_url ? getPublicUrl('avatars', profile.avatar_url) : 'https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(profile.full_name)}"></div>
+        <div class="profile-name-row">${escapeHtml(profile.full_name)} ${profile.is_verified ? '<span style="font-size:9.5px;background:rgba(255,138,61,0.15);color:var(--orange);padding:3px 8px;border-radius:8px;font-weight:600;display:inline-flex;align-items:center;gap:3px;"><i data-lucide="graduation-cap" width="11" height="11"></i> Verified Student</span>' : ''}</div>
+        <div class="profile-sub">${profile.university ? escapeHtml(profile.university) : 'University not set'}${profile.location ? ' · ' + escapeHtml(profile.location) : ''}</div>
+        ${profile.bio ? `<div class="profile-bio">${escapeHtml(profile.bio)}</div>` : ''}
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-num">${productCount || 0}</div><div class="stat-label">Posts</div></div>
+          <div class="stat-item"><div class="stat-num" id="followersNum">0</div><div class="stat-label">Followers</div></div>
+          <div class="stat-item"><div class="stat-num" id="followingNum">0</div><div class="stat-label">Following</div></div>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn btn-secondary-outline" style="margin-bottom:0;display:flex;gap:6px;" id="editProfileBtn"><i data-lucide="pencil" width="14" height="14"></i> Edit Profile</button>
+        <button class="btn btn-secondary-outline" style="margin-bottom:0;max-width:52px;" id="logoutBtn"><i data-lucide="log-out" width="16" height="16"></i></button>
+      </div>
+      <div class="tabs-row">
+        <div class="tab-item active" data-tab="products"><i data-lucide="grid-3x3" width="14" height="14"></i> Products</div>
+        <div class="tab-item" data-tab="reels"><i data-lucide="clapperboard" width="14" height="14"></i> Reels</div>
+        <div class="tab-item" data-tab="coins"><i data-lucide="coins" width="14" height="14"></i> CampusCoin</div>
+      </div>
+      <div class="tab-content" id="tabContent"><div class="empty-msg">Loading...</div></div>
+    `;
+
+    const { data: followCounts } = await supabase.from('profile_follow_counts').select('*').eq('profile_id', user.id).single();
+    if (followCounts) {
+      document.getElementById('followersNum').textContent = followCounts.followers_count;
+      document.getElementById('followingNum').textContent = followCounts.following_count;
+    }
+
+    document.getElementById('settingsBtn').addEventListener('click', () => alert('Settings page is coming in a later phase.'));
+    document.getElementById('editProfileBtn').addEventListener('click', () => editProfile(profile));
+    document.getElementById('logoutBtn').addEventListener('click', () => { if (confirm('Log out of CampusHub?')) logOut(); });
+
+    document.querySelectorAll('.tab-item').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        loadTab(tab.dataset.tab, user.id, wallet?.balance || 0);
+      });
+    });
+
+    loadTab('products', user.id, wallet?.balance || 0);
+    lucide.createIcons();
+  }
+
+  async function loadTab(tab, userId, coinBalance) {
+    const container = document.getElementById('tabContent');
+    container.innerHTML = '<div class="empty-msg">Loading...</div>';
+
+    if (tab === 'products') {
+      const { data } = await supabase.from('products').select('*').eq('seller_id', userId).order('created_at', { ascending: false });
+      if (!data || data.length === 0) { container.innerHTML = '<div class="empty-msg">No products posted yet.<br>Tap the ➕ button to post your first item!</div>'; return; }
+      container.innerHTML = `<div class="grid-2">${data.map((p, i) => `
+        <a href="product.html?id=${p.id}" style="text-decoration:none;color:inherit;position:relative;" class="animate-in" style="animation-delay:${i*0.05}s;">
+          <div class="product-card">
+            <div class="product-img-well img-shine" style="position:relative;overflow:hidden;">
+              <img src="${p.image_url ? getPublicUrl('products', p.image_url) : 'https://via.placeholder.com/200'}">
+              ${p.status === 'sold' ? '<div class="sold-ribbon">SOLD</div>' : ''}
+            </div>
+            <div class="product-info"><div class="product-name">${escapeHtml(p.name)}</div><div class="price-row"><span class="price-now">${formatPrice(p.price)}</span></div></div>
+          </div>
+        </a>`).join('')}</div>`;
+    }
+
+    if (tab === 'reels') {
+      const { data } = await supabase.from('reels_videos').select('*').eq('poster_id', userId).order('created_at', { ascending: false });
+      if (!data || data.length === 0) { container.innerHTML = '<div class="empty-msg">No reels posted yet.</div>'; return; }
+      container.innerHTML = `<div class="grid-2">${data.map(r => `
+        <div class="product-card"><div class="product-img-well img-shine"><img src="${r.thumbnail_url ? getPublicUrl('reels', r.thumbnail_url) : 'https://via.placeholder.com/200'}"></div>
+        <div class="product-info"><div class="product-name">❤️ ${r.likes_count || 0} · 💬 ${r.comments_count || 0}</div></div></div>`).join('')}</div>`;
+    }
+
+    if (tab === 'coins') {
+      container.innerHTML = `
+        <div class="coin-summary">
+          <div class="coin-summary-balance"><i data-lucide="coins" width="26" height="26"></i> ${coinBalance}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">CampusCoins available</div>
+        </div>
+        <div style="margin-top:16px;font-size:12px;color:var(--text-faint);text-align:center;">Full Earn/Spend screen coming in Phase 2.</div>
+      `;
+      lucide.createIcons();
+    }
+  }
+
+  async function editProfile(profile) {
+    const newBio = prompt('Edit your bio:', profile.bio || '');
+    if (newBio === null) return;
+    const { error } = await supabase.from('profiles').update({ bio: newBio }).eq('id', profile.id);
+    if (error) alert('Could not update: ' + error.message);
+    else location.reload();
+  }
+
+  init();
+  lucide.createIcons();
+</script>
+
+</body>
+</html>
